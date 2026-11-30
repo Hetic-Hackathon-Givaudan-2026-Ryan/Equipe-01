@@ -135,6 +135,21 @@ gardé que s'il figure tel quel dans le titre de l'article.
 (conditions d'utilisation et RGPD). Ils ne sont pas collectés ; le commercial complète à la main
 (par exemple avec LinkedIn Sales Navigator) les prospects déjà identifiés par l'agent.
 
+
+### Périmètre et exclusions
+
+- **Segment prospecté** : l'équipe Product cible d'abord les **arômes** (Taste & Wellbeing). Réglage
+  `segments_actifs` dans `decouverte.json` ; ajouter « Fragrance & Beauty » pour prospecter aussi les parfums.
+- **Non vérifiée au registre** : une entreprise introuvable au registre français est écartée (identité,
+  secteur et taille invérifiables).
+- **Hors secteur cible** : une entreprise dont le code NAF officiel n'est pas un secteur cible est écartée,
+  même citée par la presse spécialisée. Cela retire les fournisseurs de l'industrie (machines, emballages,
+  logiciels, logistique) et les holdings.
+- Un nom cité dans un article n'est rattaché à une entreprise que si son nom officiel est identique ou
+  commence par ce nom (« Mondelez » → « MONDELEZ FRANCE … », mais pas « Moulins » → « … DE MOULINS »).
+- À chaque découverte, les anciens candidats qui ne respectent plus ces règles sont retirés de la base
+  (les candidats validés ou rejetés sont conservés).
+
 ## Limites connues
 
 - Le BODACC ne fonctionne que pour les entreprises dont les **SIREN** sont renseignés.

@@ -1,5 +1,11 @@
 {
   "_aide": "Réglages de la découverte de prospects. Modifiable sans toucher au code.",
+  "segments_actifs": {
+    "_aide": "Segments Givaudan prospectés. L'équipe Product cible d'abord les arômes (Taste & Wellbeing). Ajouter \"Fragrance & Beauty\" pour prospecter aussi les parfums et cosmétiques.",
+    "liste": [
+      "Taste & Wellbeing"
+    ]
+  },
   "secteurs": {
     "_aide": "Codes NAF (activité officielle) des entreprises qui utilisent des arômes ou des parfums. poids : 1 = cœur de cible, 0.6 = cible voisine. categorie : catégorie Givaudan, mêmes libellés que le service de prospection du front (Beverages, Dairy, Sweet Goods, Savoury, Fine Fragrances, Active Beauty, Consumer Products).",
     "10.51C": {
@@ -155,23 +161,60 @@
   "annonces_legales": {
     "_aide": "Mots recherchés dans les annonces BODACC récentes (créations, rachats).",
     "mots": [
-      "cosmétiques",
-      "parfums",
-      "boissons",
-      "chocolaterie",
-      "confiserie",
-      "produits laitiers"
+      {
+        "mot": "boissons",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "mot": "chocolaterie",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "mot": "confiserie",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "mot": "produits laitiers",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "mot": "biscuiterie",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "mot": "cosmétiques",
+        "segment": "Fragrance & Beauty"
+      },
+      {
+        "mot": "parfums",
+        "segment": "Fragrance & Beauty"
+      }
     ],
     "jours": 30
   },
   "emploi": {
     "_aide": "Métiers recherchés sur France Travail : une entreprise qui recrute ces profils développe des produits.",
     "metiers": [
-      "formulateur cosmétique",
-      "aromaticien",
-      "ingénieur R&D agroalimentaire",
-      "chef de produit cosmétique",
-      "technologue alimentaire"
+      {
+        "metier": "aromaticien",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "metier": "ingénieur R&D agroalimentaire",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "metier": "technologue alimentaire",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "metier": "formulateur cosmétique",
+        "segment": "Fragrance & Beauty"
+      },
+      {
+        "metier": "chef de produit cosmétique",
+        "segment": "Fragrance & Beauty"
+      }
     ]
   },
   "exclusions": {

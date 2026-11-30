@@ -58,6 +58,16 @@ def reglages() -> dict:
     return json.loads(DECOUVERTE_PATH.read_text(encoding="utf-8"))
 
 
+def segments_actifs(regl: dict) -> set[str]:
+    """Segments prospectés (par défaut les deux). Product cible d'abord les arômes."""
+    return set((regl.get("segments_actifs") or {}).get("liste") or ["Taste & Wellbeing", "Fragrance & Beauty"])
+
+
+def secteurs_actifs(regl: dict) -> dict:
+    actifs = segments_actifs(regl)
+    return {k: v for k, v in regl["secteurs"].items() if not k.startswith("_") and v.get("segment") in actifs}
+
+
 def connexion():
     conn = store.connexion()
     conn.executescript(SCHEMA_CANDIDATS)
@@ -111,10 +121,19 @@ def resoudre(nom: str, secteurs: dict) -> dict | None:
     except (requests.RequestException, ValueError):
         return None
     cible = normaliser(nom)
-    for res in resultats:
-        if cible and cible in normaliser(res.get("nom_complet", "")):
-            return fiche_depuis_registre(res, secteurs)
-    return None
+    if not cible:
+        return None
+
+    def correspond(res: dict) -> bool:
+        # Nom identique, ou nom officiel qui COMMENCE par le nom cité (« Mondelez » -> « MONDELEZ FRANCE … »).
+        # Un nom cité qui n'apparaît qu'au milieu (« Moulins » dans « … DE MOULINS ») est refusé.
+        noms = [normaliser(res.get(c) or "") for c in ("nom_complet", "nom_raison_sociale", "sigle")]
+        return any(n == cible or n.startswith(cible + " ") for n in noms if n)
+
+    valides = [res for res in resultats if correspond(res)]
+    # Si plusieurs, préférer une entreprise d'un secteur cible
+    valides.sort(key=lambda res: (res.get("activite_principale") not in secteurs))
+    return fiche_depuis_registre(valides[0], secteurs) if valides else None
 
 
 def resoudre_siren(siren: str, secteurs: dict) -> dict | None:
@@ -153,7 +172,7 @@ def fusionner(candidats: dict, fiche: dict, signal: dict | None = None) -> None:
 
 def canal_registre(regl: dict, candidats: dict, bilan: dict) -> None:
     secteurs = {k: v for k, v in regl["secteurs"].items() if not k.startswith("_")}
-    for naf in secteurs:
+    for naf in secteurs_actifs(regl):
         for page in range(1, regl.get("pages_par_secteur", 1) + 1):
             params = {"activite_principale": naf, "etat_administratif": "A", "per_page": 25, "page": page,
                       "tranche_effectif_salarie": ",".join(regl["tranches_effectif"]["codes"])}
@@ -173,7 +192,11 @@ def canal_annonces(regl: dict, candidats: dict, bilan: dict) -> None:
     secteurs = {k: v for k, v in regl["secteurs"].items() if not k.startswith("_")}
     a = regl["annonces_legales"]
     debut = (date.today() - timedelta(days=a["jours"])).isoformat()
-    for mot in a["mots"]:
+    actifs = segments_actifs(regl)
+    for entree in a["mots"]:
+        mot = entree["mot"] if isinstance(entree, dict) else entree
+        if isinstance(entree, dict) and entree.get("segment") not in actifs:
+            continue
         r = web.get_api(BODACC_URL, params={
             "where": f'"{mot}" and (familleavis_lib="Créations" or familleavis_lib="Ventes et cessions") '
                      f"and dateparution >= date'{debut}'",
@@ -261,14 +284,16 @@ def canal_presse(regl: dict, candidats: dict, bilan: dict) -> None:
 
     # a) Médias spécialisés (flux RSS) : tous leurs articles parlent du secteur
     try:
-        rss = [{**a, "source": a["media"]} for a in articles_rss(p["jours"]) if a.get("url")]
+        actifs = segments_actifs(regl)
+        rss = [{**a, "source": a["media"]} for a in articles_rss(p["jours"])
+               if a.get("url") and (not a.get("segment") or a["segment"] in actifs)]
         bilan["notes"].append(f"Presse spécialisée : {len(rss)} articles récents lus dans les flux RSS autorisés")
         _ajouter_articles(rss, None, candidats, bilan, secteurs, "rss")
     except Exception as e:
         bilan["notes"].append(f"Presse spécialisée : {type(e).__name__} {e}"[:200])
 
     # b) Presse mondiale (GDELT) : abandonnée pour ce passage dès le premier refus
-    for requete in p["requetes"]:
+    for requete in [q for q in p["requetes"] if q.get("segment") in segments_actifs(regl)]:
         try:
             r = web.get_api(GDELT_URL, params={
                 "query": f"{requete['q']} sourcelang:{p['langue']}", "mode": "ArtList", "format": "json",
@@ -289,7 +314,10 @@ def canal_emploi(regl: dict, candidats: dict, bilan: dict) -> None:
         bilan["notes"].append("Emploi : clés France Travail absentes, canal ignoré")
         return
     secteurs = {k: v for k, v in regl["secteurs"].items() if not k.startswith("_")}
-    for metier in regl["emploi"]["metiers"]:
+    for entree in regl["emploi"]["metiers"]:
+        metier = entree["metier"] if isinstance(entree, dict) else entree
+        if isinstance(entree, dict) and entree.get("segment") not in segments_actifs(regl):
+            continue
         r = web.get_api(FT_SEARCH, params={"motsCles": metier, "range": "0-49"},
                         headers={"Authorization": f"Bearer {_jeton_ft()}", "Accept": "application/json"})
         if r.status_code == 204:
@@ -373,7 +401,8 @@ def deja_suivies() -> tuple[set, list]:
 
 
 def raison_exclusion(c: dict, exclusions: list, clients: list, sirens_suivis: set,
-                     noms_suivis: list, tailles: set) -> str | None:
+                     noms_suivis: list, tailles: set, secteurs: dict | None = None,
+                     actifs: set | None = None) -> str | None:
     """Pourquoi un candidat n'est pas proposé (None s'il l'est)."""
     if not c.get("nom") or c.get("etat") == "C":
         return "fermée ou sans nom"
@@ -388,6 +417,16 @@ def raison_exclusion(c: dict, exclusions: list, clients: list, sirens_suivis: se
     # (évite les petits commerces : boulangeries, boutiques…)
     if set(c.get("sources", [])) <= {"annonces"} and c.get("tranche") not in tailles:
         return "trop petite ou taille inconnue"
+    if secteurs is not None:
+        # Introuvable au registre français : identité, secteur et taille impossibles à vérifier
+        if not c.get("siren"):
+            return "non vérifiée au registre"
+        # Secteur officiel connu mais hors cible : fournisseur de l'industrie (machines, emballages,
+        # logiciels, logistique…) cité par la presse spécialisée, pas un client d'arômes
+        if c.get("naf") and c["naf"] not in secteurs:
+            return "hors secteur cible"
+    if actifs is not None and c.get("segment") and c["segment"] not in actifs:
+        return "hors segment prospecté"
     return None
 
 
@@ -413,7 +452,8 @@ def decouvrir(canaux: list[str] | None = None, verbeux: bool = True) -> dict:
     tailles = set(regl["tranches_effectif"]["codes"])
     with connexion() as conn:
         for c in candidats.values():
-            raison = raison_exclusion(c, exclusions, clients, sirens_suivis, noms_suivis, tailles)
+            raison = raison_exclusion(c, exclusions, clients, sirens_suivis, noms_suivis, tailles,
+                                      secteurs, segments_actifs(regl))
             if raison:
                 bilan["exclus"] += 1
                 bilan["exclusions"][raison] = bilan["exclusions"].get(raison, 0) + 1
@@ -455,9 +495,24 @@ def decouvrir(canaux: list[str] | None = None, verbeux: bool = True) -> dict:
                  store.maintenant(), store.maintenant()))
             bilan["candidats"] += 1
 
+        # Nettoyage des candidats enregistrés lors des passages précédents qui ne respectent plus les
+        # règles (segment retiré, secteur hors cible, entreprise non vérifiée). Validés et rejetés gardés.
+        actifs = sorted(segments_actifs(regl))
+        codes = sorted(secteurs)
+        retires = conn.execute(
+            f"DELETE FROM candidats WHERE statut = 'nouveau' AND (siren IS NULL OR siren = '' "
+            f"OR (naf IS NOT NULL AND naf NOT IN ({','.join('?' * len(codes))})) "
+            f"OR (segment IS NOT NULL AND segment NOT IN ({','.join('?' * len(actifs))})))",
+            (*codes, *actifs)).rowcount
+        if retires:
+            bilan["notes"].append(f"Base nettoyée : {retires} anciens candidats retirés (hors segment, "
+                                  f"hors secteur cible ou non vérifiés)")
+        bilan["total_base"] = conn.execute("SELECT COUNT(*) FROM candidats WHERE statut = 'nouveau'").fetchone()[0]
+
     if verbeux:
         print(f"\nBilan découverte : {bilan['candidats']} candidats ({bilan['nouveaux']} nouveaux), "
-              f"{bilan['exclus']} écartés.")
+              f"{bilan['exclus']} écartés. Segments prospectés : {', '.join(sorted(segments_actifs(regl)))}.\n"
+              f"  Candidats à traiter dans la base : {bilan['total_base']}")
         for raison, n in sorted(bilan["exclusions"].items(), key=lambda x: -x[1]):
             print(f"  Écartés ({raison}) : {n}")
         print(f"  Trouvés par canal : registre {bilan['registre']} · annonces {bilan['annonces']} · "
