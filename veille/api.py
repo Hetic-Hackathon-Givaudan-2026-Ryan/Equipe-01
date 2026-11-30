@@ -85,9 +85,15 @@ def candidats(
     statut: Literal["nouveau", "valide", "rejete"] | None = "nouveau",
     segment: Literal["Taste & Wellbeing", "Fragrance & Beauty"] | None = None,
     limite: int = Query(20, ge=1, le=200),
+    region: str | None = Query(None, description="Territoire : code INSEE (11) ou nom (Île-de-France)"),
 ):
-    """Prospects candidats découverts, du meilleur score au moins bon, avec raisons et sources."""
-    return decouverte.lister(statut, segment, limite)
+    """Prospects candidats découverts, du meilleur score au moins bon, avec raisons et sources.
+    Chaque candidat porte aussi sa catégorie Givaudan, sa région, sa catégorie INSEE (PME, ETI, GE),
+    son dernier chiffre d'affaires publié et sa croissance annuelle moyenne."""
+    try:
+        return decouverte.lister(statut, segment, limite, region)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
 
 
 @router.post("/decouverte/lancer", status_code=202, tags=["veille"])

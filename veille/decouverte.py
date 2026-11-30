@@ -19,7 +19,7 @@ from datetime import date, datetime, timedelta
 
 import requests
 
-from veille import analyse, config, store, web
+from veille import analyse, config, referentiel, store, web
 from veille.config import ENTREPRISES_PATH
 from veille.sources import (BODACC_URL, GDELT_URL, FT_SEARCH, _date_gdelt, _jeton_ft, articles_rss, court,
                             france_travail_actif, mentionne, normaliser)
@@ -45,6 +45,14 @@ CREATE TABLE IF NOT EXISTS candidats (
 );
 """
 
+# Colonnes ajoutées après la première version : ajoutées aux bases existantes au démarrage
+COLONNES_AJOUTEES = {
+    "categorie": "TEXT",  # catégorie Givaudan (Beverages, Dairy…)
+    "region_code": "TEXT", "region": "TEXT", "departement": "TEXT",
+    "categorie_entreprise": "TEXT",  # PME | ETI | GE (INSEE)
+    "ca": "REAL", "annee_ca": "INTEGER", "croissance_ca": "REAL", "finances": "TEXT",
+}
+
 
 def reglages() -> dict:
     return json.loads(DECOUVERTE_PATH.read_text(encoding="utf-8"))
@@ -53,6 +61,10 @@ def reglages() -> dict:
 def connexion():
     conn = store.connexion()
     conn.executescript(SCHEMA_CANDIDATS)
+    existantes = {l["name"] for l in conn.execute("PRAGMA table_info(candidats)")}
+    for nom, type_sql in COLONNES_AJOUTEES.items():
+        if nom not in existantes:
+            conn.execute(f"ALTER TABLE candidats ADD COLUMN {nom} {type_sql}")
     return conn
 
 
@@ -65,6 +77,8 @@ def fiche_depuis_registre(r: dict, secteurs: dict) -> dict:
     naf = r.get("activite_principale") or siege.get("activite_principale")
     secteur = secteurs.get(naf, {})
     nom = (r.get("nom_complet") or r.get("nom_raison_sociale") or "").replace(" ()", "").strip()
+    region_code = siege.get("region")
+    finances = referentiel.finances_propres(r.get("finances"))
     return {
         "id": r.get("siren"),
         "nom": nom,
@@ -72,8 +86,15 @@ def fiche_depuis_registre(r: dict, secteurs: dict) -> dict:
         "naf": naf,
         "secteur": secteur.get("libelle"),
         "segment": secteur.get("segment"),
+        "categorie": secteur.get("categorie"),
         "ville": siege.get("libelle_commune"),
+        "region_code": region_code,
+        "region": referentiel.REGIONS.get(region_code or ""),
+        "departement": siege.get("departement"),
         "tranche": r.get("tranche_effectif_salarie"),
+        "categorie_entreprise": r.get("categorie_entreprise"),
+        "finances": finances,
+        **referentiel.croissance_ca(r.get("finances")),
         "etat": r.get("etat_administratif"),
         "signaux": [],
         "sources": [],
@@ -108,12 +129,16 @@ def resoudre_siren(siren: str, secteurs: dict) -> dict | None:
 
 def fiche_sans_siren(nom: str, segment: str | None) -> dict:
     return {"id": f"nom:{normaliser(nom)}", "nom": nom, "siren": None, "naf": None, "secteur": None,
-            "segment": segment, "ville": None, "tranche": None, "etat": None, "signaux": [], "sources": []}
+            "segment": segment, "categorie": None, "ville": None, "region_code": None, "region": None,
+            "departement": None, "tranche": None, "categorie_entreprise": None, "finances": {},
+            "ca": None, "annee_ca": None, "croissance_ca": None, "annees_ca": 0,
+            "etat": None, "signaux": [], "sources": []}
 
 
 def fusionner(candidats: dict, fiche: dict, signal: dict | None = None) -> None:
     existant = candidats.setdefault(fiche["id"], fiche)
-    for cle in ("naf", "secteur", "segment", "ville", "tranche", "siren"):
+    for cle in ("naf", "secteur", "segment", "categorie", "ville", "region_code", "region", "departement",
+                "tranche", "categorie_entreprise", "finances", "ca", "annee_ca", "croissance_ca", "annees_ca", "siren"):
         existant[cle] = existant.get(cle) or fiche.get(cle)
     if signal and all(s["url"] != signal["url"] for s in existant["signaux"]):
         existant["signaux"].append(signal)
@@ -407,13 +432,25 @@ def decouvrir(canaux: list[str] | None = None, verbeux: bool = True) -> dict:
             else:
                 bilan["nouveaux"] += 1
             conn.execute(
-                "INSERT INTO candidats (id, nom, siren, naf, secteur, segment, ville, tranche, score, detail, "
-                "raisons, sources, decouvert_le, maj_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+                "INSERT INTO candidats (id, nom, siren, naf, secteur, segment, categorie, ville, region_code, region, "
+                "departement, tranche, categorie_entreprise, ca, annee_ca, croissance_ca, finances, score, detail, "
+                "raisons, sources, decouvert_le, maj_le) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
                 "ON CONFLICT(id) DO UPDATE SET nom=excluded.nom, score=excluded.score, detail=excluded.detail, "
                 "raisons=excluded.raisons, sources=excluded.sources, maj_le=excluded.maj_le, "
-                "naf=COALESCE(candidats.naf, excluded.naf), tranche=COALESCE(candidats.tranche, excluded.tranche)",
+                "naf=COALESCE(candidats.naf, excluded.naf), tranche=COALESCE(excluded.tranche, candidats.tranche), "
+                "categorie=COALESCE(excluded.categorie, candidats.categorie), "
+                "region_code=COALESCE(excluded.region_code, candidats.region_code), "
+                "region=COALESCE(excluded.region, candidats.region), "
+                "departement=COALESCE(excluded.departement, candidats.departement), "
+                "categorie_entreprise=COALESCE(excluded.categorie_entreprise, candidats.categorie_entreprise), "
+                "ca=COALESCE(excluded.ca, candidats.ca), annee_ca=COALESCE(excluded.annee_ca, candidats.annee_ca), "
+                "croissance_ca=COALESCE(excluded.croissance_ca, candidats.croissance_ca), "
+                "finances=CASE WHEN excluded.finances != '{}' THEN excluded.finances ELSE candidats.finances END",
                 (c["id"], c["nom"], c.get("siren"), c.get("naf"), c.get("secteur"), c.get("segment"),
-                 c.get("ville"), c.get("tranche"), score, json.dumps(detail),
+                 c.get("categorie"), c.get("ville"), c.get("region_code"), c.get("region"), c.get("departement"),
+                 c.get("tranche"), c.get("categorie_entreprise"), c.get("ca"), c.get("annee_ca"),
+                 c.get("croissance_ca"), json.dumps(c.get("finances") or {}), score, json.dumps(detail),
                  json.dumps(raisons, ensure_ascii=False), json.dumps(signaux, ensure_ascii=False),
                  store.maintenant(), store.maintenant()))
             bilan["candidats"] += 1
@@ -430,7 +467,9 @@ def decouvrir(canaux: list[str] | None = None, verbeux: bool = True) -> dict:
     return bilan
 
 
-def lister(statut: str | None = "nouveau", segment: str | None = None, limite: int = 20) -> list[dict]:
+def lister(statut: str | None = "nouveau", segment: str | None = None, limite: int = 20,
+           region: str | None = None) -> list[dict]:
+    """Candidats triés par score. region : code INSEE (« 11 ») ou nom (« Île-de-France »)."""
     conditions, params = [], []
     if statut:
         conditions.append("statut = ?")
@@ -438,6 +477,12 @@ def lister(statut: str | None = "nouveau", segment: str | None = None, limite: i
     if segment:
         conditions.append("segment = ?")
         params.append(segment)
+    if region:
+        code = referentiel.code_region(region)
+        if code is None:
+            raise ValueError(f"Région inconnue : {region}")
+        conditions.append("region_code = ?")
+        params.append(code)
     where = f"WHERE {' AND '.join(conditions)}" if conditions else ""
     with connexion() as conn:
         lignes = conn.execute(f"SELECT * FROM candidats {where} ORDER BY score DESC LIMIT ?",
@@ -447,6 +492,7 @@ def lister(statut: str | None = "nouveau", segment: str | None = None, limite: i
         d = dict(l)
         for cle in ("detail", "raisons", "sources"):
             d[cle] = json.loads(d[cle] or "[]")
+        d["finances"] = json.loads(d.get("finances") or "{}")
         d["taille"] = TRANCHES.get(d.get("tranche") or "", ("taille inconnue", 0))[0]
         d["sources_canaux"] = d["detail"].pop("canaux", None) or sorted({s["canal"] for s in d["sources"]})
         resultat.append(d)

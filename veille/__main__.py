@@ -69,13 +69,23 @@ def cmd_sources(_args):
 
 def cmd_candidats(args):
     from veille import decouverte
-    candidats = decouverte.lister(None if args.tous else "nouveau", args.segment, args.limite)
+    try:
+        candidats = decouverte.lister(None if args.tous else "nouveau", args.segment, args.limite, args.region)
+    except ValueError as e:
+        print(e)
+        return
     if not candidats:
-        print("Aucun candidat : lance d'abord « python -m veille decouvrir ».")
+        print("Aucun candidat : lance d'abord « python -m veille decouvrir » (ou change de filtre).")
     for i, c in enumerate(candidats, 1):
-        print(f"{i:>2}. {c['nom']}  ·  score {c['score']:.0f}/100  ·  {c['segment'] or 'segment ?'}  ·  "
-              f"{c['ville'] or ''}  ·  {c['taille']}\n    id : {c['id']}  ·  trouvé via : "
-              f"{', '.join(c['sources_canaux']) if c.get('sources_canaux') else ''}")
+        lieu = " · ".join(x for x in (c.get("ville"), c.get("region")) if x)
+        profil = " · ".join(x for x in (c.get("categorie_entreprise"), c["taille"]) if x)
+        if c.get("ca"):
+            profil += f" · CA {c['ca'] / 1e6:.1f} M€ ({c['annee_ca']})".replace(".", ",")
+            if c.get("croissance_ca") is not None:
+                profil += f", croissance {c['croissance_ca']:+.0%}/an"
+        print(f"{i:>2}. {c['nom']}  ·  score {c['score']:.0f}/100  ·  {c['segment'] or 'segment ?'}"
+              f"{' / ' + c['categorie'] if c.get('categorie') else ''}\n    {lieu}  ·  {profil}\n"
+              f"    id : {c['id']}  ·  trouvé via : {', '.join(c['sources_canaux']) if c.get('sources_canaux') else ''}")
         for r in c["raisons"][:4]:
             print(f"      - {r}")
         for s in c["sources"][:2]:
@@ -130,6 +140,7 @@ def main():
     c = sp.add_parser("candidats", help="lister les prospects candidats")
     c.add_argument("--limite", type=int, default=20)
     c.add_argument("--segment", choices=["Taste & Wellbeing", "Fragrance & Beauty"])
+    c.add_argument("--region", help="territoire : code INSEE (11) ou nom (« Île-de-France »)")
     c.add_argument("--tous", action="store_true", help="inclure les validés et rejetés")
     c.set_defaults(fn=cmd_candidats)
 

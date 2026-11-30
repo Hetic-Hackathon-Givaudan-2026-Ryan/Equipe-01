@@ -106,18 +106,23 @@ entreprises** qui partagent les centres d'intérêt de Givaudan et qui ne sont p
 | **Presse** | Médias spécialisés (Premium Beauty News, Cosmétique Mag, Agro Media, RIA, Process Alimentaire : flux RSS trouvés automatiquement sur leur site, si leur robots.txt l'autorise) et presse mondiale (GDELT) ; l'IA repère les entreprises citées dans les titres |
 | **Emploi** | Entreprises qui recrutent des formulateurs, aromaticiens, ingénieurs R&D (clés France Travail) |
 
-Chaque candidat est vérifié dans le registre officiel, reçoit un **score d'adéquation sur 100**
+Chaque candidat est vérifié dans le registre officiel, qui fournit aussi sa **catégorie Givaudan**
+(Beverages, Dairy…, mêmes libellés que le service de prospection du front), sa **région** et son
+département, sa **catégorie INSEE** (PME, ETI, GE), son **dernier chiffre d'affaires publié** et sa
+**croissance annuelle moyenne** (calculée avec numpy sur les années publiées ; absente s'il y a moins
+de deux années, ce qui n'est pas compté comme zéro). Il reçoit un **score d'adéquation sur 100**
 (secteur 40, taille 20, signaux 25, récence 15) avec ses **raisons** et ses **sources**.
 Sont exclus : les concurrents de Givaudan, les entreprises déjà suivies, les entreprises fermées.
 
 ```powershell
 python -m veille decouvrir                  # cherche sur les 4 canaux
 python -m veille candidats                  # les meilleurs candidats, avec raisons et sources
+python -m veille candidats --region "Île-de-France"   # filtre par territoire (nom ou code INSEE 11)
 python -m veille valider <id>               # le candidat passe en surveillance continue
 python -m veille rejeter <id>
 ```
 
-API : `GET /veille/candidats`, `POST /veille/decouverte/lancer`,
+API : `GET /veille/candidats` (filtres `segment`, `region`), `POST /veille/decouverte/lancer`,
 `POST /veille/candidats/{id}/valider` et `/rejeter`.
 
 Tous les réglages (secteurs, tailles, thèmes de presse, métiers, concurrents exclus) sont
