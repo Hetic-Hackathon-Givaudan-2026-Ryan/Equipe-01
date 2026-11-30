@@ -157,3 +157,27 @@ gardé que s'il figure tel quel dans le titre de l'article.
 - Le classement par mots-clés est grossier ; l'analyse par Qwen est meilleure mais plus lente.
 - Les sites qui refusent les robots ne sont pas lus : seuls leur titre et leur URL,
   fournis par GDELT, sont conservés.
+
+## Export pour l'algorithme de scoring
+
+```bash
+python -m veille exporter                       # tous les candidats non rejetés
+python -m veille exporter --region "Île-de-France"
+```
+
+Produit dans `data/exports/` :
+
+| Fichier | Contenu |
+|---|---|
+| `prospects_reels.csv` | Une ligne par entreprise, au **format du jeu de données de l'équipe** (`givaudan_prospects_mock_v1.csv`) : mêmes colonnes, même ordre, UTF-8 avec BOM. Suivent des colonnes complémentaires (ville, région, code NAF, segment, catégorie Givaudan, catégorie INSEE, tranche d'effectif, année du CA, résultat net, nombre de signaux, canaux). |
+| `signaux.csv` | Une ligne par signal (date, canal, type, titre, lien, fiabilité), relié par `Company_ID` (le SIREN). |
+| `DATA_REPORT_reel.md` | Rapport de qualité (pandas) : volumes, SIREN valides (clé de Luhn), doublons, taux de remplissage par colonne, répartitions, empreintes SHA-256. |
+
+Choix de remplissage :
+- `Company_ID` et `Identifiant_legal` : le SIREN ; `Est_synthetique` : `False`.
+- `Economie.Effectifs` : borne basse de la tranche INSEE (ex. 250 pour « 250 à 499 salariés ») ; la tranche
+  exacte est dans `Economie.Tranche_effectif`.
+- `Signaux.*` et `Sources.*` : le signal le plus récent ; tous les signaux sont dans `signaux.csv`.
+- `Scoring.*` : vides, le score est calculé par l'algorithme de l'équipe.
+- `Contacts.*` : vides par choix (RGPD : aucune donnée personnelle).
+- `Qualification.Informations_manquantes` : la liste réelle des champs non trouvés.

@@ -92,6 +92,18 @@ def cmd_candidats(args):
             print(f"      source : {s['url']}")
 
 
+def cmd_exporter(args):
+    from veille import export
+    try:
+        r = export.exporter(args.region)
+    except ValueError as e:
+        print(e)
+        return
+    print(f"Export : {r['entreprises']} entreprises, {r['signaux']} signaux")
+    for f in r["fichiers"]:
+        print(f"  {f}")
+
+
 def cmd_statut(statut):
     def f(args):
         from veille import decouverte
@@ -143,6 +155,10 @@ def main():
     c.add_argument("--region", help="territoire : code INSEE (11) ou nom (« Île-de-France »)")
     c.add_argument("--tous", action="store_true", help="inclure les validés et rejetés")
     c.set_defaults(fn=cmd_candidats)
+
+    e = sp.add_parser("exporter", help="exporter les prospects réels (CSV au format de l'équipe + rapport)")
+    e.add_argument("--region", help="territoire : code INSEE (11) ou nom")
+    e.set_defaults(fn=cmd_exporter)
 
     for nom, statut in (("valider", "valide"), ("rejeter", "rejete")):
         v = sp.add_parser(nom, help=f"{nom} un candidat")

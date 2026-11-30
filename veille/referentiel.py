@@ -65,3 +65,25 @@ def croissance_ca(finances: dict | None) -> dict:
     if len(annees) >= 2 and ecart > 0:
         resultat["croissance_ca"] = round(float(np.power(valeurs[-1] / valeurs[0], 1 / ecart) - 1), 4)
     return resultat
+
+
+def resultat_net(finances: dict | None) -> float | None:
+    """Résultat net de la dernière année publiée (None si absent)."""
+    annees = sorted((int(a), v) for a, v in (finances or {}).items() if str(a).isdigit() and v)
+    for _, valeurs in reversed(annees):
+        rn = valeurs.get("resultat_net")
+        if isinstance(rn, (int, float)):
+            return float(rn)
+    return None
+
+
+def siren_valide(siren: str | None) -> bool:
+    """Clé de contrôle du SIREN (algorithme de Luhn). Détecte les erreurs de saisie."""
+    s = str(siren or "")
+    if len(s) != 9 or not s.isdigit():
+        return False
+    total = 0
+    for i, chiffre in enumerate(reversed(s)):
+        n = int(chiffre) * (2 if i % 2 else 1)
+        total += n - 9 if n > 9 else n
+    return total % 10 == 0 or s.startswith("356000000")  # La Poste : exception connue

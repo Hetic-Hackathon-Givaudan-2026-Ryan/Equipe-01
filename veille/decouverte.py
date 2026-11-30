@@ -51,6 +51,7 @@ COLONNES_AJOUTEES = {
     "region_code": "TEXT", "region": "TEXT", "departement": "TEXT",
     "categorie_entreprise": "TEXT",  # PME | ETI | GE (INSEE)
     "ca": "REAL", "annee_ca": "INTEGER", "croissance_ca": "REAL", "finances": "TEXT",
+    "adresse": "TEXT", "nb_etablissements": "INTEGER", "resultat_net": "REAL",
 }
 
 
@@ -101,6 +102,9 @@ def fiche_depuis_registre(r: dict, secteurs: dict) -> dict:
         "region_code": region_code,
         "region": referentiel.REGIONS.get(region_code or ""),
         "departement": siege.get("departement"),
+        "adresse": siege.get("adresse"),
+        "nb_etablissements": r.get("nombre_etablissements_ouverts"),
+        "resultat_net": referentiel.resultat_net(r.get("finances")),
         "tranche": r.get("tranche_effectif_salarie"),
         "categorie_entreprise": r.get("categorie_entreprise"),
         "finances": finances,
@@ -149,7 +153,8 @@ def resoudre_siren(siren: str, secteurs: dict) -> dict | None:
 def fiche_sans_siren(nom: str, segment: str | None) -> dict:
     return {"id": f"nom:{normaliser(nom)}", "nom": nom, "siren": None, "naf": None, "secteur": None,
             "segment": segment, "categorie": None, "ville": None, "region_code": None, "region": None,
-            "departement": None, "tranche": None, "categorie_entreprise": None, "finances": {},
+            "departement": None, "adresse": None, "nb_etablissements": None, "resultat_net": None,
+            "tranche": None, "categorie_entreprise": None, "finances": {},
             "ca": None, "annee_ca": None, "croissance_ca": None, "annees_ca": 0,
             "etat": None, "signaux": [], "sources": []}
 
@@ -157,6 +162,7 @@ def fiche_sans_siren(nom: str, segment: str | None) -> dict:
 def fusionner(candidats: dict, fiche: dict, signal: dict | None = None) -> None:
     existant = candidats.setdefault(fiche["id"], fiche)
     for cle in ("naf", "secteur", "segment", "categorie", "ville", "region_code", "region", "departement",
+                "adresse", "nb_etablissements", "resultat_net",
                 "tranche", "categorie_entreprise", "finances", "ca", "annee_ca", "croissance_ca", "annees_ca", "siren"):
         existant[cle] = existant.get(cle) or fiche.get(cle)
     if signal and all(s["url"] != signal["url"] for s in existant["signaux"]):
@@ -473,9 +479,9 @@ def decouvrir(canaux: list[str] | None = None, verbeux: bool = True) -> dict:
                 bilan["nouveaux"] += 1
             conn.execute(
                 "INSERT INTO candidats (id, nom, siren, naf, secteur, segment, categorie, ville, region_code, region, "
-                "departement, tranche, categorie_entreprise, ca, annee_ca, croissance_ca, finances, score, detail, "
-                "raisons, sources, decouvert_le, maj_le) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+                "departement, tranche, categorie_entreprise, ca, annee_ca, croissance_ca, finances, adresse, "
+                "nb_etablissements, resultat_net, score, detail, raisons, sources, decouvert_le, maj_le) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
                 "ON CONFLICT(id) DO UPDATE SET nom=excluded.nom, score=excluded.score, detail=excluded.detail, "
                 "raisons=excluded.raisons, sources=excluded.sources, maj_le=excluded.maj_le, "
                 "naf=COALESCE(candidats.naf, excluded.naf), tranche=COALESCE(excluded.tranche, candidats.tranche), "
@@ -486,11 +492,15 @@ def decouvrir(canaux: list[str] | None = None, verbeux: bool = True) -> dict:
                 "categorie_entreprise=COALESCE(excluded.categorie_entreprise, candidats.categorie_entreprise), "
                 "ca=COALESCE(excluded.ca, candidats.ca), annee_ca=COALESCE(excluded.annee_ca, candidats.annee_ca), "
                 "croissance_ca=COALESCE(excluded.croissance_ca, candidats.croissance_ca), "
-                "finances=CASE WHEN excluded.finances != '{}' THEN excluded.finances ELSE candidats.finances END",
+                "finances=CASE WHEN excluded.finances != '{}' THEN excluded.finances ELSE candidats.finances END, "
+                "adresse=COALESCE(excluded.adresse, candidats.adresse), "
+                "nb_etablissements=COALESCE(excluded.nb_etablissements, candidats.nb_etablissements), "
+                "resultat_net=COALESCE(excluded.resultat_net, candidats.resultat_net)",
                 (c["id"], c["nom"], c.get("siren"), c.get("naf"), c.get("secteur"), c.get("segment"),
                  c.get("categorie"), c.get("ville"), c.get("region_code"), c.get("region"), c.get("departement"),
                  c.get("tranche"), c.get("categorie_entreprise"), c.get("ca"), c.get("annee_ca"),
-                 c.get("croissance_ca"), json.dumps(c.get("finances") or {}), score, json.dumps(detail),
+                 c.get("croissance_ca"), json.dumps(c.get("finances") or {}), c.get("adresse"),
+                 c.get("nb_etablissements"), c.get("resultat_net"), score, json.dumps(detail),
                  json.dumps(raisons, ensure_ascii=False), json.dumps(signaux, ensure_ascii=False),
                  store.maintenant(), store.maintenant()))
             bilan["candidats"] += 1
