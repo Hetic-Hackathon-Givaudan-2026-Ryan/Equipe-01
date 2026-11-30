@@ -1,0 +1,139 @@
+# Agent de veille ProspectAI
+
+L'agent **découvre de nouveaux prospects** et surveille en continu en continu une liste d'entreprises et détecte les **signaux commerciaux**
+utiles à Givaudan : recrutements, lancements, ouvertures, rachats, changements de structure,
+résultats, risques. Chaque signal garde sa **source, son URL et sa date**.
+
+## Comment il travaille
+
+```
+Entreprises suivies (veille/entreprises.json)
+        │
+        ▼  toutes les N minutes
+┌──────────────── Sources autorisées ────────────────┐
+│ BODACC          annonces légales officielles (SIREN)│
+│ GDELT           actualités mondiales, en continu    │
+│ France Travail  offres d'emploi (clé gratuite)      │
+│ Flux RSS        médias choisis (robots.txt vérifié) │
+└─────────────────────────────────────────────────────┘
+        │  déjà vu ? -> ignoré (déduplication par URL)
+        ▼
+Analyse : règle directe (BODACC, offres) · Qwen local · repli par mots-clés
+        │
+        ▼
+data/processed/veille.db  ->  API /veille/...  et alertes dans le terminal
+```
+
+| Source | Ce qu'elle apporte | Fréquence de mise à jour | Accès |
+|---|---|---|---|
+| BODACC (DILA) | Ventes et cessions, créations, modifications, dépôts des comptes, procédures | Chaque jour ouvré | Open data, sans clé |
+| GDELT | Articles de presse du monde entier citant l'entreprise | En continu | API ouverte, sans clé |
+| France Travail | Offres d'emploi publiées par l'entreprise | Temps réel | Clé gratuite sur francetravail.io |
+| Flux RSS | Actualités de médias choisis | Selon le média | Uniquement si le robots.txt l'autorise |
+
+« Temps réel » signifie ici : un passage toutes les N minutes (30 par défaut). Un signal
+apparaît au plus tard N minutes après sa publication par la source.
+
+## Utilisation
+
+Depuis la racine du projet, environnement activé :
+
+```powershell
+python -m veille sources                    # état des sources et entreprises suivies
+python -m veille lancer                     # un passage maintenant
+python -m veille surveiller --minutes 30    # veille continue (Ctrl+C pour arrêter)
+python -m veille signaux --jours 30         # afficher les signaux
+python -m veille ajouter "Groupe Rocher"    # suivre une entreprise (choix des SIREN guidé)
+```
+
+Les signaux sont aussi disponibles dans l'API ProspectAI (`python -m crm.api`, puis
+http://127.0.0.1:8001/docs, section **veille**) :
+
+| Route | Rôle |
+|---|---|
+| `GET /veille/signaux` | Signaux filtrables (entreprise, période, type, polarité, non lus) |
+| `GET /veille/entreprises` | Entreprises suivies, nombre de signaux, date du dernier |
+| `POST /veille/lancer` | Lance un passage en arrière-plan |
+| `GET /veille/passages` | Bilan des derniers passages |
+| `POST /veille/signaux/{id}/vu` | Marquer un signal comme lu |
+
+## Analyse des documents
+
+1. **La source fait foi** quand elle dit déjà de quoi il s'agit : une annonce BODACC
+   « Ventes et cessions » devient un signal *acquisition_cession* ; une offre France Travail,
+   un signal *recrutement*. Aucun modèle n'intervient.
+2. **Qwen (Ollama, local)** lit le titre et un court extrait des articles, et répond en JSON
+   contrôlé : pertinent ou non, type de signal (liste fermée), polarité, résumé, intérêt pour
+   Givaudan. Une réponse hors liste est rejetée.
+3. **Repli par mots-clés** si le modèle est indisponible ou répond mal. Le titre fait foi,
+   l'extrait ne sert que si le titre ne dit rien.
+
+Le champ `methode` de chaque signal indique qui l'a classé (`regles` ou `llm:<modèle>`).
+
+## Conformité
+
+- **robots.txt respecté** pour toute page web et tout flux RSS ; en cas de doute, on s'abstient.
+  Les API officielles (BODACC, GDELT, France Travail) sont faites pour un usage programmatique
+  et utilisées selon leurs conditions.
+- **Pas de texte intégral stocké** : seulement le titre et un extrait de 600 caractères au plus
+  (droit d'auteur). L'article complet reste accessible par son URL.
+- **Pas de données personnelles collectées** : ni e-mails ni téléphones ; les offres d'emploi
+  ne sont gardées que si l'employeur est l'entreprise suivie.
+- **Pause polie** entre deux appels à un même service.
+
+## Réglages (variables d'environnement)
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `VEILLE_FENETRE_JOURS` | `30` | Période recherchée à chaque passage |
+| `VEILLE_MODELE` | `qwen3.5:4b` | Modèle Ollama pour l'analyse |
+| `VEILLE_ANALYSE` | `auto` | `auto` : modèle si disponible · `regles` : jamais de modèle |
+| `OLLAMA_URL` | `http://localhost:11434` | Adresse d'Ollama |
+| `FRANCE_TRAVAIL_CLIENT_ID` / `_SECRET` | vide | Active la source France Travail |
+| `VEILLE_DB` | `data/processed/veille.db` | Base de la veille |
+
+---
+
+## Découverte de nouveaux prospects
+
+En plus de surveiller les entreprises déjà choisies, l'agent **découvre de nouvelles
+entreprises** qui partagent les centres d'intérêt de Givaudan et qui ne sont pas encore suivies.
+
+| Canal | Comment il trouve des prospects |
+|---|---|
+| **Registre** | Registre officiel des entreprises, filtré par secteur (codes NAF : boissons, chocolat, laitier, parfums, cosmétiques, détergents…) et par taille |
+| **Annonces** | Annonces légales récentes (créations, rachats) contenant les mots du secteur |
+| **Presse** | Médias spécialisés (Premium Beauty News, Cosmétique Mag, Agro Media, RIA, Process Alimentaire : flux RSS trouvés automatiquement sur leur site, si leur robots.txt l'autorise) et presse mondiale (GDELT) ; l'IA repère les entreprises citées dans les titres |
+| **Emploi** | Entreprises qui recrutent des formulateurs, aromaticiens, ingénieurs R&D (clés France Travail) |
+
+Chaque candidat est vérifié dans le registre officiel, reçoit un **score d'adéquation sur 100**
+(secteur 40, taille 20, signaux 25, récence 15) avec ses **raisons** et ses **sources**.
+Sont exclus : les concurrents de Givaudan, les entreprises déjà suivies, les entreprises fermées.
+
+```powershell
+python -m veille decouvrir                  # cherche sur les 4 canaux
+python -m veille candidats                  # les meilleurs candidats, avec raisons et sources
+python -m veille valider <id>               # le candidat passe en surveillance continue
+python -m veille rejeter <id>
+```
+
+API : `GET /veille/candidats`, `POST /veille/decouverte/lancer`,
+`POST /veille/candidats/{id}/valider` et `/rejeter`.
+
+Tous les réglages (secteurs, tailles, thèmes de presse, métiers, concurrents exclus) sont
+dans `veille/decouverte.json`, modifiable sans toucher au code.
+
+**Garde-fou contre les inventions de l'IA** : un nom d'entreprise proposé par le modèle n'est
+gardé que s'il figure tel quel dans le titre de l'article.
+
+**Réseaux sociaux** : LinkedIn, Instagram ou Facebook interdisent l'aspiration automatique
+(conditions d'utilisation et RGPD). Ils ne sont pas collectés ; le commercial complète à la main
+(par exemple avec LinkedIn Sales Navigator) les prospects déjà identifiés par l'agent.
+
+## Limites connues
+
+- Le BODACC ne fonctionne que pour les entreprises dont les **SIREN** sont renseignés.
+- GDELT ne retrouve que les articles dont le **titre** cite l'entreprise (filtre anti-bruit). Depuis certains réseaux partagés, GDELT refuse toutes les requêtes : il est alors ignoré pour le passage, et la presse spécialisée (flux RSS) prend le relais.
+- Le classement par mots-clés est grossier ; l'analyse par Qwen est meilleure mais plus lente.
+- Les sites qui refusent les robots ne sont pas lus : seuls leur titre et leur URL,
+  fournis par GDELT, sont conservés.

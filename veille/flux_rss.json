@@ -1,0 +1,11 @@
+{
+  "_aide": "Médias surveillés. 'sites' : l'agent trouve lui-même le flux RSS sur la page d'accueil. 'flux' : adresses de flux connues. Tout est lu seulement si le robots.txt du site l'autorise.",
+  "sites": [
+    {"url": "https://www.premiumbeautynews.com/fr/", "media": "Premium Beauty News", "segment": "Fragrance & Beauty"},
+    {"url": "https://www.cosmetiquemag.fr/", "media": "Cosmétique Mag", "segment": "Fragrance & Beauty"},
+    {"url": "https://www.agro-media.fr/", "media": "Agro Media", "segment": "Taste & Wellbeing"},
+    {"url": "https://www.ria.fr/", "media": "RIA", "segment": "Taste & Wellbeing"},
+    {"url": "https://www.processalimentaire.com/", "media": "Process Alimentaire", "segment": "Taste & Wellbeing"}
+  ],
+  "flux": []
+}
