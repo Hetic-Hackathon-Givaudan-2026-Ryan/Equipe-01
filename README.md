@@ -22,6 +22,7 @@ qualifier des entreprises susceptibles de devenir des clients. Le système répo
 - [Installation](#installation)
 - [1. API de qualification (CRM de démonstration)](#1-api-de-qualification-crm-de-démonstration)
 - [2. Collecte de données réelles](#2-collecte-de-données-réelles)
+- [3. Agent de veille](#3-agent-de-veille-signaux-en-continu)
 - [Conformité : RGPD, robots.txt, droit d'auteur](#conformité--rgpd-robotstxt-droit-dauteur)
 - [Structure du dépôt](#structure-du-dépôt)
 - [Reste à faire](#reste-à-faire)
@@ -166,6 +167,23 @@ la collecte s'arrête, comme prévu.
 
 Structure de données cible : `data/raw/said/` (`entreprises.csv`, `signaux.csv`,
 `contacts.csv`, `sources.csv`).
+
+---
+
+## 3. Agent de veille (signaux en continu)
+
+L'agent surveille les entreprises de `veille/entreprises.json` sur des sources autorisées
+(BODACC, actualités GDELT, offres France Travail, flux RSS choisis), fait classer chaque
+nouveau document par Qwen (avec repli par règles) et enregistre les signaux avec leur source.
+
+```powershell
+python -m veille lancer                     # un passage
+python -m veille surveiller --minutes 30    # veille continue
+python -m veille signaux --jours 30         # consulter les signaux
+```
+
+Les signaux sont aussi exposés par l'API : `GET /veille/signaux`, `POST /veille/lancer`…
+Détails : [`veille/README.md`](veille/README.md).
 
 ---
 

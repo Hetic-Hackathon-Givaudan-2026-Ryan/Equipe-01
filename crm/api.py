@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 from crm.generate_data import DB_PATH
 from crm.scoring import calculer_score
 from crm.questions import generer_questions
+from veille.api import router as routeur_veille
 
 
 DESCRIPTION = """
@@ -48,6 +49,7 @@ TAGS = [
     {"name": "contacts", "description": "Interlocuteurs (fictifs)."},
     {"name": "signaux", "description": "Événements commerciaux datés."},
     {"name": "interactions", "description": "Saisie du résultat d'un contact."},
+    {"name": "veille", "description": "Agent de veille : signaux détectés sur les sources autorisées (BODACC, actualités, offres d'emploi)."},
     {"name": "système", "description": "État de la base et statistiques."},
 ]
 
@@ -121,6 +123,9 @@ def questions_entreprise(conn, entreprise, details=None, score=None):
 # ==================================================
 # ENDPOINTS
 # ==================================================
+
+app.include_router(routeur_veille)
+
 
 @app.get("/", include_in_schema=False)
 def accueil():
