@@ -185,7 +185,7 @@ levée de fonds, Recrutement, Expansion, Partenariat, Rachat / cession, Changeme
 **force indicative** (très fort, fort, moyen, faible). Une entreprise enrichie il y a moins de 7 jours est
 sautée (`--force` pour tout refaire). `--nettoyer` revérifie seulement, sans Internet, les signaux de presse déjà enregistrés avec les règles actuelles.
 
-Rapprochement des noms : le nom court (« Lindt ») n'est utilisé que s'il est distinctif (pas un nom commun comme « Union » ou « Chocolat ») et porté par une seule entreprise (un article sur « Nestlé » n'est pas attribué à l'une de ses filiales plutôt qu'à une autre). Les procédures collectives et radiations publiées au BODACC sont reprises dans la colonne `Qualification.Alerte` de l'export. Les signaux s'ajoutent aux précédents, sans doublon (même lien).
+Rapprochement des noms : le nom court (« Lindt ») n'est utilisé que s'il est distinctif (pas un nom commun comme « Union » ou « Chocolat ») et porté par une seule entreprise (un article sur « Nestlé » n'est pas attribué à l'une de ses filiales plutôt qu'à une autre). Les procédures collectives et radiations publiées au BODACC sont reprises dans la colonne `Qualification.Alerte` de l'export. Quand un signal cite un concurrent de Givaudan (liste `concurrents_a_signaler` de `decouverte.json` : Firmenich, IFF, Symrise, McCormick…), le prospect n'est pas écarté : la colonne `Qualification.Activite_concurrent` porte la note « Activité avec concurrent X détectée », avec l'article et sa date (demande de l'équipe Product). Les signaux s'ajoutent aux précédents, sans doublon (même lien).
 
 ## Export pour l'algorithme de scoring
 

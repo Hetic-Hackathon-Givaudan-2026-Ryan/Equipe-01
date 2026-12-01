@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from veille import decouverte, referentiel
+from veille.sources import mentionne
 from veille.config import ENTREPRISES_PATH
 
 DOSSIER = ENTREPRISES_PATH.parent.parent / "data" / "exports"
@@ -47,7 +48,7 @@ COLONNES_EN_PLUS = [
     "Activite.Code_NAF", "Activite.Segment", "Activite.Categorie_Givaudan",
     "Economie.Categorie_INSEE", "Economie.Tranche_effectif", "Economie.Annee_CA",
     "Economie.Resultat_net_M_EUR", "Signaux.Nombre", "Signaux.Canaux", "Signaux.Categories",
-    "Signaux.Dernier_signal_categorie", "Qualification.Alerte",
+    "Signaux.Dernier_signal_categorie", "Qualification.Activite_concurrent", "Qualification.Alerte",
 ]
 
 # Tranche INSEE -> borne basse de l'effectif (le schéma attend un nombre)
@@ -58,13 +59,28 @@ FIABILITE = {"registre": "Haute (Officiel)", "annonces": "Haute (Officiel)",
              "presse": "Moyenne (Presse)", "emploi": "Haute (Officiel)"}
 
 
+def concurrents() -> dict[str, list[str]]:
+    return decouverte.reglages().get("concurrents_a_signaler", {}).get("noms", {})
+
+
+def concurrents_cites(texte: str, nom_entreprise: str, liste: dict[str, list[str]]) -> list[str]:
+    """Concurrents de Givaudan cités dans un texte (sauf si c'est l'entreprise elle-même)."""
+    return [nom for nom, variantes in liste.items()
+            if mentionne(texte, variantes) and not mentionne(nom_entreprise, variantes)]
+
+
 def _plus_recent(signaux: list[dict], canal: str | None = None) -> dict | None:
     choix = [s for s in signaux if s.get("date") and (canal is None or s.get("canal") == canal)]
     return max(choix, key=lambda s: s["date"]) if choix else None
 
 
-def ligne_prospect(c: dict) -> dict:
+def ligne_prospect(c: dict, liste_concurrents: dict | None = None) -> dict:
     signaux = c["sources"]
+    activite = []
+    for s in signaux:
+        for nom in concurrents_cites(s.get("titre", ""), c["nom"], liste_concurrents or {}):
+            activite.append(f"Activité avec concurrent {nom} détectée : {s.get('titre')} "
+                            f"({s.get('media') or s.get('canal')}, {s.get('date')})")
     dernier = _plus_recent(signaux)
     recrutements = [s for s in signaux if s.get("type_signal") == "recrutement" or s.get("canal") == "emploi"]
     emploi = max(recrutements, key=lambda s: s.get("date") or "") if recrutements else None
@@ -124,6 +140,7 @@ def ligne_prospect(c: dict) -> dict:
         "Signaux.Canaux": ", ".join(c.get("sources_canaux") or []),
         "Signaux.Categories": ", ".join(sorted({s["categorie"] for s in signaux if s.get("categorie")})),
         "Signaux.Dernier_signal_categorie": (dernier or {}).get("categorie", ""),
+        "Qualification.Activite_concurrent": " | ".join(dict.fromkeys(activite)),
         "Qualification.Alerte": "; ".join(sorted({f"{s.get('resume') or s.get('titre')} ({s.get('date')})"
                                                    for s in signaux if s.get("type_signal") == "risque"})),
     }
@@ -141,11 +158,12 @@ def ligne_prospect(c: dict) -> dict:
 
 
 COLONNES_SIGNAUX = ["Company_ID", "Nom", "Date", "Categorie", "Force", "Type_signal", "Polarite", "Canal",
-                    "Media", "Titre", "Resume", "Opportunite_Givaudan", "URL", "Fiabilite", "Methode"]
+                    "Media", "Titre", "Resume", "Opportunite_Givaudan", "Concurrent_cite", "URL", "Fiabilite", "Methode"]
 
 
-def lignes_signaux(c: dict) -> list[dict]:
+def lignes_signaux(c: dict, liste_concurrents: dict | None = None) -> list[dict]:
     return [{
+        "Concurrent_cite": ", ".join(concurrents_cites(s.get("titre", ""), c["nom"], liste_concurrents or {})),
         "Company_ID": c.get("siren") or "", "Nom": c["nom"], "Date": s.get("date") or "",
         "Categorie": s.get("categorie") or "", "Force": s.get("force") or "", "Type_signal": s.get("type_signal") or "",
         "Polarite": s.get("polarite") or "", "Canal": s.get("canal") or "", "Media": s.get("media") or s.get("type") or "",
@@ -179,6 +197,7 @@ def rapport(df: pd.DataFrame, sig: pd.DataFrame, fichiers: dict[str, Path]) -> s
         f"- Entreprises : **{n}**",
         f"- Signaux : **{len(sig)}** ({sig['Canal'].value_counts().to_dict() if len(sig) else {}})",
         f"- Signaux par catégorie : {sig['Categorie'].replace('', 'non classé').value_counts().to_dict() if len(sig) else {}}",
+        f"- Activité avec un concurrent de Givaudan détectée : **{int((df['Qualification.Activite_concurrent'] != '').sum())}** entreprise(s)",
         f"- Entreprises avec au moins un signal daté : **{int((df['Signaux.Date_du_signal'] != '').sum())}**",
         "",
         "## Contrôles",
@@ -215,10 +234,11 @@ def exporter(region: str | None = None, dossier: Path = DOSSIER) -> dict:
     # Seules les entreprises identifiées au registre (SIREN) sont exportées
     candidats = [c for c in decouverte.lister(statut=None, limite=100000, region=region)
                  if c["statut"] != "rejete" and c.get("siren")]
-    df = pd.DataFrame([ligne_prospect(c) for c in candidats], columns=COLONNES_SCHEMA + COLONNES_EN_PLUS)
+    liste = concurrents()
+    df = pd.DataFrame([ligne_prospect(c, liste) for c in candidats], columns=COLONNES_SCHEMA + COLONNES_EN_PLUS)
     for col in ("Economie.Effectifs", "Economie.Annee_CA", "Innovation.Brevets_deposes", "Signaux.Nombre"):
         df[col] = pd.to_numeric(df[col], errors="coerce").astype("Int64")  # entiers, vides si inconnus
-    sig = pd.DataFrame([s for c in candidats for s in lignes_signaux(c)], columns=COLONNES_SIGNAUX)
+    sig = pd.DataFrame([s for c in candidats for s in lignes_signaux(c, liste)], columns=COLONNES_SIGNAUX)
     sig = sig.sort_values(["Company_ID", "Date"], ascending=[True, False])
     dossier.mkdir(parents=True, exist_ok=True)
     fichiers = {"prospects_reels.csv": dossier / "prospects_reels.csv", "signaux.csv": dossier / "signaux.csv"}

@@ -234,5 +234,43 @@
       "kerry"
     ],
     "clients_connus": []
+  },
+  "concurrents_a_signaler": {
+    "_aide": "Concurrents de Givaudan à repérer dans les signaux d'un prospect. Ils ne font pas écarter le prospect : sa fiche porte la note « Activité avec concurrent X détectée » (demande de l'équipe Product). Clé = nom affiché, valeurs = façons de l'écrire.",
+    "noms": {
+      "Firmenich": [
+        "firmenich",
+        "dsm-firmenich"
+      ],
+      "IFF": [
+        "iff",
+        "international flavors"
+      ],
+      "Symrise": [
+        "symrise"
+      ],
+      "Mane": [
+        "mane"
+      ],
+      "Robertet": [
+        "robertet"
+      ],
+      "Takasago": [
+        "takasago"
+      ],
+      "Sensient": [
+        "sensient"
+      ],
+      "Kerry": [
+        "kerry"
+      ],
+      "McCormick": [
+        "mccormick"
+      ],
+      "Döhler": [
+        "dohler",
+        "döhler"
+      ]
+    }
   }
 }

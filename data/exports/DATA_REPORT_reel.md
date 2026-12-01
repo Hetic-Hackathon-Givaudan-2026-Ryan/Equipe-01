@@ -7,6 +7,7 @@ Généré le 2026-12-01 par `python -m veille exporter`. Données réelles et pu
 - Entreprises : **299**
 - Signaux : **256** ({'annonces': 242, 'presse': 14})
 - Signaux par catégorie : {'Changement de direction ou de structure': 177, 'Rachat / cession': 52, 'Risque (difficulté, procédure)': 18, 'Investissement / levée de fonds': 4, 'Lancement / innovation': 3, 'non classé': 1, 'Expansion / nouvel établissement': 1}
+- Activité avec un concurrent de Givaudan détectée : **2** entreprise(s)
 - Entreprises avec au moins un signal daté : **144**
 
 ## Contrôles
@@ -65,6 +66,7 @@ Généré le 2026-12-01 par `python -m veille exporter`. Données réelles et pu
 | `Signaux.Canaux` | 100 % |
 | `Signaux.Categories` | 48 % |
 | `Signaux.Dernier_signal_categorie` | 48 % |
+| `Qualification.Activite_concurrent` | 1 % |
 | `Qualification.Alerte` | 3 % |
 
 Les colonnes `Scoring.*` sont vides : le score est calculé par l'algorithme de l'équipe. Les colonnes `Contacts.*` sont vides par choix (RGPD : aucune donnée personnelle).
@@ -101,5 +103,5 @@ Les colonnes `Scoring.*` sont vides : le score est calculé par l'algorithme de 
 
 ## Empreintes SHA-256 (traçabilité)
 
-- `prospects_reels.csv` : `1ed1ad5ff4bfad4aa75e83c6ee1ffaf99df5872a24174542a35f00e1ff56fd4d`
-- `signaux.csv` : `847229c5ad0168a18259536a9b5e4142950093ea0fd7029479b5cfea9b1800df`
+- `prospects_reels.csv` : `b1d3679587ba8f528ddc2bdebf804d09d777ae22438992f37e3906a42399e1fd`
+- `signaux.csv` : `374643ae2e57a75c4fb2032d61fff454330a2968f6c3a90469e97862df6828ff`
