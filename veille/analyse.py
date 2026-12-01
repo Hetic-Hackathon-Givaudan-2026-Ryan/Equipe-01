@@ -17,6 +17,7 @@ from veille.config import MODE_ANALYSE, MODELE, OLLAMA_URL
 from veille.sources import normaliser
 
 TYPES = {
+    "reformulation": "Reformulation (sucre, sel, Nutri-Score, allergène, clean label)",
     "recrutement": "Recrutement",
     "lancement_produit": "Lancement de produit",
     "investissement": "Investissement",
@@ -35,6 +36,9 @@ POLARITES = {"opportunite", "information", "risque"}
 
 # Classement de secours par mots-clés (texte normalisé, sans accents)
 MOTS_CLES = [
+    ("reformulation", ["reformule", "reformulation", "reformuler", "moins de sucre", "reduction du sucre",
+                       "reduire le sucre", "sans sucre ajoute", "nutri score", "nutriscore", "moins de sel",
+                       "sans additif", "sans additifs", "clean label", "allergene", "allergenes", "sans nitrite"]),
     ("recrutement", ["recrute", "recrutement", "embauche", "offre d emploi", "hiring", "postes"]),
     ("lancement_produit", ["lance", "lancement", "nouvelle gamme", "nouveau produit", "launch", "collection"]),
     ("investissement", ["investit", "investissement", "millions d euros", "leve", "levee de fonds", "usine"]),
@@ -53,7 +57,16 @@ POLARITE_PAR_TYPE = {"risque": "risque", "resultats_financiers": "information",
 CONSIGNE = """Tu fais de la veille commerciale pour Givaudan (arômes et parfums pour l'alimentaire,
 les boissons, la beauté et l'hygiène). On te donne UN document sur une entreprise.
 Dis s'il contient un signal utile à un commercial, uniquement d'après le document.
-N'invente aucun fait, chiffre ni date. Réponds en JSON, en français :
+N'invente aucun fait, chiffre ni date.
+Règles de classement :
+- pertinent = true seulement si l'événement peut créer un besoin d'arômes ou de parfums : nouveau produit
+  ou recette, reformulation (sucre, sel, Nutri-Score, allergènes, naturalité), nouvelle usine ou ligne,
+  investissement, rachat, expansion, recrutement en R&D, innovation ou achats.
+- emballage, informatique, RSE, logistique, sponsoring, résultats boursiers seuls : pertinent = false.
+- nomination ou départ d'un dirigeant : changement_structure (pas recrutement).
+- recrutement : uniquement des embauches ou offres d'emploi.
+- reformulation : changement de recette d'un produit existant (moins de sucre, sans additif…).
+Réponds en JSON, en français :
 {"pertinent": true/false,
  "type_signal": un de [""" + ", ".join(TYPES) + """],
  "polarite": "opportunite" | "information" | "risque",

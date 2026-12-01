@@ -92,6 +92,15 @@ def cmd_candidats(args):
             print(f"      source : {s['url']}")
 
 
+def cmd_enrichir(args):
+    from veille import enrichir
+    try:
+        enrichir.enrichir(args.limite, args.force, args.region, avec_ia=not args.sans_ia,
+                          nettoyer_seulement=args.nettoyer)
+    except ValueError as e:
+        print(e)
+
+
 def cmd_exporter(args):
     from veille import export
     try:
@@ -155,6 +164,15 @@ def main():
     c.add_argument("--region", help="territoire : code INSEE (11) ou nom (« Île-de-France »)")
     c.add_argument("--tous", action="store_true", help="inclure les validés et rejetés")
     c.set_defaults(fn=cmd_candidats)
+
+    en = sp.add_parser("enrichir", help="chercher les signaux (BODACC 12 mois + presse) de chaque candidat")
+    en.add_argument("--limite", type=int, help="nombre maximum d'entreprises (pour tester)")
+    en.add_argument("--force", action="store_true", help="refaire même les entreprises enrichies récemment")
+    en.add_argument("--region", help="territoire : code INSEE (11) ou nom")
+    en.add_argument("--sans-ia", action="store_true", help="classer les articles par mots-clés uniquement")
+    en.add_argument("--nettoyer", action="store_true",
+                    help="seulement revérifier les signaux de presse déjà enregistrés (rapide, sans Internet)")
+    en.set_defaults(fn=cmd_enrichir)
 
     e = sp.add_parser("exporter", help="exporter les prospects réels (CSV au format de l'équipe + rapport)")
     e.add_argument("--region", help="territoire : code INSEE (11) ou nom")

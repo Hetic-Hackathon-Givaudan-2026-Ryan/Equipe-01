@@ -52,6 +52,7 @@ COLONNES_AJOUTEES = {
     "categorie_entreprise": "TEXT",  # PME | ETI | GE (INSEE)
     "ca": "REAL", "annee_ca": "INTEGER", "croissance_ca": "REAL", "finances": "TEXT",
     "adresse": "TEXT", "nb_etablissements": "INTEGER", "resultat_net": "REAL",
+    "enrichi_le": "TEXT",             # dernière recherche de signaux (python -m veille enrichir)
 }
 
 

@@ -1,11 +1,61 @@
 {
-  "_aide": "Médias surveillés. 'sites' : l'agent trouve lui-même le flux RSS sur la page d'accueil. 'flux' : adresses de flux connues. Tout est lu seulement si le robots.txt du site l'autorise.",
+  "_aide": "Médias surveillés. 'sites' : l'agent trouve lui-même le flux RSS sur la page d'accueil et, si le site le permet, son flux de recherche par mot (sites WordPress : ?s=…&feed=rss2). 'flux' : adresses de flux connues. Tout est lu seulement si le robots.txt du site l'autorise ; un site qui refuse est ignoré.",
   "sites": [
-    {"url": "https://www.premiumbeautynews.com/fr/", "media": "Premium Beauty News", "segment": "Fragrance & Beauty"},
-    {"url": "https://www.cosmetiquemag.fr/", "media": "Cosmétique Mag", "segment": "Fragrance & Beauty"},
-    {"url": "https://www.agro-media.fr/", "media": "Agro Media", "segment": "Taste & Wellbeing"},
-    {"url": "https://www.ria.fr/", "media": "RIA", "segment": "Taste & Wellbeing"},
-    {"url": "https://www.processalimentaire.com/", "media": "Process Alimentaire", "segment": "Taste & Wellbeing"}
+    {
+      "url": "https://www.premiumbeautynews.com/fr/",
+      "media": "Premium Beauty News",
+      "segment": "Fragrance & Beauty"
+    },
+    {
+      "url": "https://www.cosmetiquemag.fr/",
+      "media": "Cosmétique Mag",
+      "segment": "Fragrance & Beauty"
+    },
+    {
+      "url": "https://www.agro-media.fr/",
+      "media": "Agro Media",
+      "segment": "Taste & Wellbeing"
+    },
+    {
+      "url": "https://www.ria.fr/",
+      "media": "RIA",
+      "segment": "Taste & Wellbeing"
+    },
+    {
+      "url": "https://www.processalimentaire.com/",
+      "media": "Process Alimentaire",
+      "segment": "Taste & Wellbeing"
+    },
+    {
+      "url": "https://www.lsa-conso.fr/",
+      "media": "LSA",
+      "segment": "Taste & Wellbeing"
+    },
+    {
+      "url": "https://www.rayon-boissons.com/",
+      "media": "Rayon Boissons",
+      "segment": "Taste & Wellbeing"
+    },
+    {
+      "url": "https://www.lineaires.com/",
+      "media": "Linéaires",
+      "segment": "Taste & Wellbeing"
+    },
+    {
+      "url": "https://www.reussir.fr/lesmarches/",
+      "media": "Les Marchés",
+      "segment": "Taste & Wellbeing"
+    },
+    {
+      "url": "https://www.neorestauration.com/",
+      "media": "Néo-restauration",
+      "segment": "Taste & Wellbeing"
+    },
+    {
+      "url": "https://www.boissons-infos.fr/",
+      "media": "Boissons Infos",
+      "segment": "Taste & Wellbeing"
+    }
   ],
   "flux": []
 }

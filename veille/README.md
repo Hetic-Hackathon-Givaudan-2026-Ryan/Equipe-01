@@ -158,6 +158,35 @@ gardé que s'il figure tel quel dans le titre de l'article.
 - Les sites qui refusent les robots ne sont pas lus : seuls leur titre et leur URL,
   fournis par GDELT, sont conservés.
 
+## Enrichissement en signaux
+
+```bash
+python -m veille enrichir --limite 10    # test sur 10 entreprises
+python -m veille enrichir                # toutes les entreprises retenues (20 à 40 min)
+```
+
+Pour chaque entreprise retenue (SIREN connu, non rejetée) :
+1. **annonces BODACC des 12 derniers mois**, par SIREN (source officielle) ; les dépôts de comptes sont ignorés ;
+2. **articles de presse des 12 derniers mois** qui la citent dans leur titre, pris :
+   - dans l'**archive des médias spécialisés** (`flux_rss.json` : Agro Media, RIA, Process Alimentaire, LSA,
+     Rayon Boissons, Linéaires, Les Marchés, Néo-restauration, Boissons Infos) : chaque passage ajoute les
+     articles du moment, l'historique s'allonge donc avec le temps ;
+   - dans le **flux de recherche par mot** de ces médias, quand le site en propose un et que son robots.txt
+     l'autorise (un site qui refuse est ignoré) ;
+   - dans Google Actualités **seulement si son robots.txt l'autorise** : ce n'est pas le cas aujourd'hui,
+     il n'est donc pas utilisé.
+
+   La recherche utilise le nom officiel, le nom court (« Lindt ») et les autres noms ; pour un nom court
+   ambigu (« Marie », « Bel »), le titre doit aussi parler d'alimentation. Les articles sont classés par
+   Qwen en local (les 10 plus récents par entreprise) ou, à défaut, par mots-clés. Qwen écarte ce qui ne peut pas créer un besoin d'arômes (emballage, informatique, RSE…).
+
+Chaque signal reçoit une **catégorie** (Reformulation / contrainte, Lancement / innovation, Investissement /
+levée de fonds, Recrutement, Expansion, Partenariat, Rachat / cession, Changement de direction, Risque) et une
+**force indicative** (très fort, fort, moyen, faible). Une entreprise enrichie il y a moins de 7 jours est
+sautée (`--force` pour tout refaire). `--nettoyer` revérifie seulement, sans Internet, les signaux de presse déjà enregistrés avec les règles actuelles.
+
+Rapprochement des noms : le nom court (« Lindt ») n'est utilisé que s'il est distinctif (pas un nom commun comme « Union » ou « Chocolat ») et porté par une seule entreprise (un article sur « Nestlé » n'est pas attribué à l'une de ses filiales plutôt qu'à une autre). Les procédures collectives et radiations publiées au BODACC sont reprises dans la colonne `Qualification.Alerte` de l'export. Les signaux s'ajoutent aux précédents, sans doublon (même lien).
+
 ## Export pour l'algorithme de scoring
 
 ```bash
@@ -170,7 +199,7 @@ Produit dans `data/exports/` :
 | Fichier | Contenu |
 |---|---|
 | `prospects_reels.csv` | Une ligne par entreprise, au **format du jeu de données de l'équipe** (`givaudan_prospects_mock_v1.csv`) : mêmes colonnes, même ordre, UTF-8 avec BOM. Suivent des colonnes complémentaires (ville, région, code NAF, segment, catégorie Givaudan, catégorie INSEE, tranche d'effectif, année du CA, résultat net, nombre de signaux, canaux). |
-| `signaux.csv` | Une ligne par signal (date, canal, type, titre, lien, fiabilité), relié par `Company_ID` (le SIREN). |
+| `signaux.csv` | Une ligne par signal, relié par `Company_ID` (le SIREN) : date, catégorie, force, type, polarité, canal, média, titre, résumé, intérêt pour Givaudan, lien, fiabilité, méthode de classement. |
 | `DATA_REPORT_reel.md` | Rapport de qualité (pandas) : volumes, SIREN valides (clé de Luhn), doublons, taux de remplissage par colonne, répartitions, empreintes SHA-256. |
 
 Choix de remplissage :

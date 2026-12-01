@@ -1,12 +1,13 @@
 # Rapport de qualité : prospects réels
 
-Généré le 2026-11-30 par `python -m veille exporter`. Données réelles et publiques (registre officiel INSEE, BODACC, presse spécialisée). `Qualification.Est_synthetique = False`.
+Généré le 2026-12-01 par `python -m veille exporter`. Données réelles et publiques (registre officiel INSEE, BODACC, presse spécialisée). `Qualification.Est_synthetique = False`.
 
 ## Volumes
 
 - Entreprises : **299**
-- Signaux : **1** ({'presse': 1})
-- Entreprises avec au moins un signal daté : **1**
+- Signaux : **256** ({'annonces': 242, 'presse': 14})
+- Signaux par catégorie : {'Changement de direction ou de structure': 177, 'Rachat / cession': 52, 'Risque (difficulté, procédure)': 18, 'Investissement / levée de fonds': 4, 'Lancement / innovation': 3, 'non classé': 1, 'Expansion / nouvel établissement': 1}
+- Entreprises avec au moins un signal daté : **144**
 
 ## Contrôles
 
@@ -33,19 +34,19 @@ Généré le 2026-11-30 par `python -m veille exporter`. Données réelles et pu
 | `Economie.Effectifs` | 100 % |
 | `Economie.Croissance_annuelle_pct` | 0 % |
 | `Economie.Implantation` | 0 % |
-| `Innovation.Nouveaux_produits` | 0 % |
-| `Innovation.R_et_D_actif` | 0 % |
+| `Innovation.Nouveaux_produits` | 1 % |
+| `Innovation.R_et_D_actif` | 1 % |
 | `Innovation.Brevets_deposes` | 0 % |
-| `Signaux.Actualites` | 0 % |
+| `Signaux.Actualites` | 48 % |
 | `Signaux.Recrutements_recents` | 0 % |
-| `Signaux.Date_du_signal` | 0 % |
+| `Signaux.Date_du_signal` | 48 % |
 | `Contacts.Nom` | 0 % |
 | `Contacts.Fonction` | 0 % |
 | `Contacts.Profil_LinkedIn` | 0 % |
 | `Contacts.Email` | 0 % |
 | `Sources.Source_ID` | 100 % |
 | `Sources.URL` | 100 % |
-| `Sources.Date_publication` | 0 % |
+| `Sources.Date_publication` | 48 % |
 | `Sources.Date_collecte` | 100 % |
 | `Sources.Fiabilite` | 100 % |
 | `Qualification.Est_synthetique` | 100 % |
@@ -62,6 +63,9 @@ Généré le 2026-11-30 par `python -m veille exporter`. Données réelles et pu
 | `Economie.Resultat_net_M_EUR` | 0 % |
 | `Signaux.Nombre` | 100 % |
 | `Signaux.Canaux` | 100 % |
+| `Signaux.Categories` | 48 % |
+| `Signaux.Dernier_signal_categorie` | 48 % |
+| `Qualification.Alerte` | 3 % |
 
 Les colonnes `Scoring.*` sont vides : le score est calculé par l'algorithme de l'équipe. Les colonnes `Contacts.*` sont vides par choix (RGPD : aucune donnée personnelle).
 
@@ -88,8 +92,8 @@ Les colonnes `Scoring.*` sont vides : le score est calculé par l'algorithme de 
 | Auvergne-Rhône-Alpes | 32 | 11% |
 | Nouvelle-Aquitaine | 31 | 10% |
 | Bretagne | 28 | 9% |
-| Hauts-de-France | 24 | 8% |
 | Grand Est | 24 | 8% |
+| Hauts-de-France | 24 | 8% |
 | Occitanie | 22 | 7% |
 | Bourgogne-Franche-Comté | 18 | 6% |
 | Normandie | 16 | 5% |
@@ -97,5 +101,5 @@ Les colonnes `Scoring.*` sont vides : le score est calculé par l'algorithme de 
 
 ## Empreintes SHA-256 (traçabilité)
 
-- `prospects_reels.csv` : `7c346021896905ecb4f51f0453d9501944e79f71cce129170f6f20c457517328`
-- `signaux.csv` : `4e769995991e12dd997c6a95c4a0ef817060690f2a98fc599272e847d9f6f0a2`
+- `prospects_reels.csv` : `1ed1ad5ff4bfad4aa75e83c6ee1ffaf99df5872a24174542a35f00e1ff56fd4d`
+- `signaux.csv` : `847229c5ad0168a18259536a9b5e4142950093ea0fd7029479b5cfea9b1800df`

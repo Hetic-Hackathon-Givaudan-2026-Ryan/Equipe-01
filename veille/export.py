@@ -46,7 +46,8 @@ COLONNES_EN_PLUS = [
     "Identification.Ville", "Identification.Departement", "Identification.Region",
     "Activite.Code_NAF", "Activite.Segment", "Activite.Categorie_Givaudan",
     "Economie.Categorie_INSEE", "Economie.Tranche_effectif", "Economie.Annee_CA",
-    "Economie.Resultat_net_M_EUR", "Signaux.Nombre", "Signaux.Canaux",
+    "Economie.Resultat_net_M_EUR", "Signaux.Nombre", "Signaux.Canaux", "Signaux.Categories",
+    "Signaux.Dernier_signal_categorie", "Qualification.Alerte",
 ]
 
 # Tranche INSEE -> borne basse de l'effectif (le schéma attend un nombre)
@@ -65,7 +66,14 @@ def _plus_recent(signaux: list[dict], canal: str | None = None) -> dict | None:
 def ligne_prospect(c: dict) -> dict:
     signaux = c["sources"]
     dernier = _plus_recent(signaux)
-    emploi = _plus_recent(signaux, "emploi")
+    recrutements = [s for s in signaux if s.get("type_signal") == "recrutement" or s.get("canal") == "emploi"]
+    emploi = max(recrutements, key=lambda s: s.get("date") or "") if recrutements else None
+    lancements = sorted((s for s in signaux if s.get("type_signal") in ("lancement_produit", "innovation")),
+                        key=lambda s: s.get("date") or "", reverse=True)
+    rd = any(s.get("type_signal") in ("innovation", "reformulation") or
+             (s.get("type_signal") == "recrutement" and any(m in s.get("titre", "").lower()
+              for m in ("r&d", "recherche", "aromatic", "formulat", "innovation", "technolog")))
+             for s in signaux)
     siren = c.get("siren") or ""
     annuaire = f"https://annuaire-entreprises.data.gouv.fr/entreprise/{siren}"
     tranche = c.get("tranche") or ""
@@ -88,8 +96,8 @@ def ligne_prospect(c: dict) -> dict:
                                              if c.get("croissance_ca") is not None else None),
         "Economie.Implantation": (f"{c['nb_etablissements']} établissement(s) ouvert(s) en France"
                                   if c.get("nb_etablissements") else ""),
-        "Innovation.Nouveaux_produits": "",
-        "Innovation.R_et_D_actif": "",
+        "Innovation.Nouveaux_produits": " | ".join(s["titre"] for s in lancements[:3]),
+        "Innovation.R_et_D_actif": "Oui" if rd else "",
         "Innovation.Brevets_deposes": None,
         "Signaux.Actualites": dernier["titre"] if dernier else "",
         "Signaux.Recrutements_recents": emploi["titre"] if emploi else "",
@@ -114,6 +122,10 @@ def ligne_prospect(c: dict) -> dict:
                                         if c.get("resultat_net") is not None else None),
         "Signaux.Nombre": len(signaux),
         "Signaux.Canaux": ", ".join(c.get("sources_canaux") or []),
+        "Signaux.Categories": ", ".join(sorted({s["categorie"] for s in signaux if s.get("categorie")})),
+        "Signaux.Dernier_signal_categorie": (dernier or {}).get("categorie", ""),
+        "Qualification.Alerte": "; ".join(sorted({f"{s.get('resume') or s.get('titre')} ({s.get('date')})"
+                                                   for s in signaux if s.get("type_signal") == "risque"})),
     }
     manquantes = [nom for nom, cle in (
         ("site web", "Identification.Site_web"), ("adresse", "Identification.Adresse"),
@@ -128,11 +140,18 @@ def ligne_prospect(c: dict) -> dict:
     return l
 
 
+COLONNES_SIGNAUX = ["Company_ID", "Nom", "Date", "Categorie", "Force", "Type_signal", "Polarite", "Canal",
+                    "Media", "Titre", "Resume", "Opportunite_Givaudan", "URL", "Fiabilite", "Methode"]
+
+
 def lignes_signaux(c: dict) -> list[dict]:
     return [{
         "Company_ID": c.get("siren") or "", "Nom": c["nom"], "Date": s.get("date") or "",
-        "Canal": s.get("canal") or "", "Type": s.get("type") or "", "Titre": s.get("titre") or "",
-        "URL": s.get("url") or "", "Fiabilite": FIABILITE.get(s.get("canal"), "Moyenne (Presse)"),
+        "Categorie": s.get("categorie") or "", "Force": s.get("force") or "", "Type_signal": s.get("type_signal") or "",
+        "Polarite": s.get("polarite") or "", "Canal": s.get("canal") or "", "Media": s.get("media") or s.get("type") or "",
+        "Titre": s.get("titre") or "", "Resume": s.get("resume") or "",
+        "Opportunite_Givaudan": s.get("opportunite_givaudan") or "", "URL": s.get("url") or "",
+        "Fiabilite": FIABILITE.get(s.get("canal"), "Moyenne (Presse)"), "Methode": s.get("methode") or "",
     } for s in c["sources"]]
 
 
@@ -159,6 +178,7 @@ def rapport(df: pd.DataFrame, sig: pd.DataFrame, fichiers: dict[str, Path]) -> s
         "",
         f"- Entreprises : **{n}**",
         f"- Signaux : **{len(sig)}** ({sig['Canal'].value_counts().to_dict() if len(sig) else {}})",
+        f"- Signaux par catégorie : {sig['Categorie'].replace('', 'non classé').value_counts().to_dict() if len(sig) else {}}",
         f"- Entreprises avec au moins un signal daté : **{int((df['Signaux.Date_du_signal'] != '').sum())}**",
         "",
         "## Contrôles",
@@ -198,8 +218,7 @@ def exporter(region: str | None = None, dossier: Path = DOSSIER) -> dict:
     df = pd.DataFrame([ligne_prospect(c) for c in candidats], columns=COLONNES_SCHEMA + COLONNES_EN_PLUS)
     for col in ("Economie.Effectifs", "Economie.Annee_CA", "Innovation.Brevets_deposes", "Signaux.Nombre"):
         df[col] = pd.to_numeric(df[col], errors="coerce").astype("Int64")  # entiers, vides si inconnus
-    sig = pd.DataFrame([s for c in candidats for s in lignes_signaux(c)],
-                       columns=["Company_ID", "Nom", "Date", "Canal", "Type", "Titre", "URL", "Fiabilite"])
+    sig = pd.DataFrame([s for c in candidats for s in lignes_signaux(c)], columns=COLONNES_SIGNAUX)
     sig = sig.sort_values(["Company_ID", "Date"], ascending=[True, False])
     dossier.mkdir(parents=True, exist_ok=True)
     fichiers = {"prospects_reels.csv": dossier / "prospects_reels.csv", "signaux.csv": dossier / "signaux.csv"}
