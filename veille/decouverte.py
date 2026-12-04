@@ -28,7 +28,11 @@ DECOUVERTE_PATH = ENTREPRISES_PATH.parent / "decouverte.json"
 REGISTRE_URL = "https://recherche-entreprises.api.gouv.fr/search"
 
 # Tranche d'effectif INSEE -> (libellé, points de taille sur 20)
+# Très petites entreprises (moins de 10 salariés) : cherchées à part, sinon elles prennent la place des grandes
+CODES_TPE = {"01", "02", "03"}
+
 TRANCHES = {
+    "01": ("1 ou 2 salariés", 1), "02": ("3 à 5 salariés", 2), "03": ("6 à 9 salariés", 3),
     "11": ("10 à 19 salariés", 4), "12": ("20 à 49 salariés", 6), "21": ("50 à 99 salariés", 9),
     "22": ("100 à 199 salariés", 11), "31": ("200 à 249 salariés", 13), "32": ("250 à 499 salariés", 14),
     "41": ("500 à 999 salariés", 16), "42": ("1 000 à 1 999 salariés", 17), "51": ("2 000 à 4 999 salariés", 18),
@@ -130,7 +134,7 @@ def resoudre(nom: str, secteurs: dict) -> dict | None:
         return None
 
     def correspond(res: dict) -> bool:
-        # Nom identique, ou nom officiel qui COMMENCE par le nom cité (« Mondelez » -> « MONDELEZ FRANCE … »).
+        # Nom identique, ou nom officiel qui COMMENCE par le nom cité (« Exemple » -> « EXEMPLE FRANCE … »).
         # Un nom cité qui n'apparaît qu'au milieu (« Moulins » dans « … DE MOULINS ») est refusé.
         noms = [normaliser(res.get(c) or "") for c in ("nom_complet", "nom_raison_sociale", "sigle")]
         return any(n == cible or n.startswith(cible + " ") for n in noms if n)
@@ -179,21 +183,23 @@ def fusionner(candidats: dict, fiche: dict, signal: dict | None = None) -> None:
 
 def canal_registre(regl: dict, candidats: dict, bilan: dict) -> None:
     secteurs = {k: v for k, v in regl["secteurs"].items() if not k.startswith("_")}
+    codes = regl["tranches_effectif"]["codes"]
+    groupes = [g for g in ([c for c in codes if c not in CODES_TPE], [c for c in codes if c in CODES_TPE]) if g]
     for naf in secteurs_actifs(regl):
-        for page in range(1, regl.get("pages_par_secteur", 1) + 1):
-            params = {"activite_principale": naf, "etat_administratif": "A", "per_page": 25, "page": page,
-                      "tranche_effectif_salarie": ",".join(regl["tranches_effectif"]["codes"])}
-            if regl.get("region"):
-                params["region"] = regl["region"]
-            r = web.get_api(REGISTRE_URL, params=params)
-            r.raise_for_status()
-            resultats = r.json().get("results", [])
-            for res in resultats:
-                fusionner(candidats, fiche_depuis_registre(res, secteurs))
-            bilan["registre"] += len(resultats)
-            if len(resultats) < 25:
-                break
-
+        for groupe in groupes:  # d'abord les entreprises de 10 salariés et plus, puis les TPE
+            for page in range(1, regl.get("pages_par_secteur", 1) + 1):
+                params = {"activite_principale": naf, "etat_administratif": "A", "per_page": 25, "page": page,
+                          "tranche_effectif_salarie": ",".join(groupe)}
+                if regl.get("region"):
+                    params["region"] = regl["region"]
+                r = web.get_api(REGISTRE_URL, params=params)
+                r.raise_for_status()
+                resultats = r.json().get("results", [])
+                for res in resultats:
+                    fusionner(candidats, fiche_depuis_registre(res, secteurs))
+                bilan["registre"] += len(resultats)
+                if len(resultats) < 25:
+                    break
 
 def canal_annonces(regl: dict, candidats: dict, bilan: dict) -> None:
     secteurs = {k: v for k, v in regl["secteurs"].items() if not k.startswith("_")}

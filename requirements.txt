@@ -8,3 +8,4 @@ feedparser>=6.0
 trafilatura>=1.8
 numpy
 pandas
+openpyxl

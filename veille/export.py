@@ -49,10 +49,11 @@ COLONNES_EN_PLUS = [
     "Economie.Categorie_INSEE", "Economie.Tranche_effectif", "Economie.Annee_CA",
     "Economie.Resultat_net_M_EUR", "Signaux.Nombre", "Signaux.Canaux", "Signaux.Categories",
     "Signaux.Dernier_signal_categorie", "Qualification.Activite_concurrent", "Qualification.Alerte",
+    "Economie.Taille_entreprise",
 ]
 
 # Tranche INSEE -> borne basse de l'effectif (le schéma attend un nombre)
-EFFECTIF_MIN = {"11": 10, "12": 20, "21": 50, "22": 100, "31": 200, "32": 250, "41": 500,
+EFFECTIF_MIN = {"01": 1, "02": 3, "03": 6, "11": 10, "12": 20, "21": 50, "22": 100, "31": 200, "32": 250, "41": 500,
                 "42": 1000, "51": 2000, "52": 5000, "53": 10000}
 
 FIABILITE = {"registre": "Haute (Officiel)", "annonces": "Haute (Officiel)",
@@ -143,6 +144,11 @@ def ligne_prospect(c: dict, liste_concurrents: dict | None = None) -> dict:
         "Qualification.Activite_concurrent": " | ".join(dict.fromkeys(activite)),
         "Qualification.Alerte": "; ".join(sorted({f"{s.get('resume') or s.get('titre')} ({s.get('date')})"
                                                    for s in signaux if s.get("type_signal") == "risque"})),
+        # L'INSEE range les TPE dans « PME » : on les distingue par l'effectif (moins de 10 salariés).
+        # Une petite société d'un groupe (classée ETI ou GE par l'INSEE) garde la taille de son groupe.
+        "Economie.Taille_entreprise": ("TPE" if c.get("tranche") in ("01", "02", "03")
+                                       and c.get("categorie_entreprise") in ("PME", None, "")
+                                       else c.get("categorie_entreprise") or ""),
     }
     manquantes = [nom for nom, cle in (
         ("site web", "Identification.Site_web"), ("adresse", "Identification.Adresse"),

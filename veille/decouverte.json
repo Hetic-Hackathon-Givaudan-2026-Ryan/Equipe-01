@@ -112,8 +112,11 @@
     }
   },
   "tranches_effectif": {
-    "_aide": "Tailles retenues (codes INSEE). 21 = 50-99 salariés … 53 = 10 000 et plus. Les entreprises trouvées uniquement par les annonces légales doivent aussi avoir l'une de ces tailles.",
+    "_aide": "Tailles retenues (codes INSEE). 01 = 1-2 salariés, 02 = 3-5, 03 = 6-9 (TPE), 11 = 10-19, 12 = 20-49, 21 = 50-99 … 53 = 10 000 et plus. Les TPE sont cherchées dans une requête à part pour ne pas prendre la place des plus grandes. Les entreprises trouvées uniquement par les annonces légales doivent aussi avoir l'une de ces tailles.",
     "codes": [
+      "01",
+      "02",
+      "03",
       "21",
       "22",
       "31",
