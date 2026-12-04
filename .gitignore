@@ -30,3 +30,11 @@ data/raw/said/documents_archive_v1/
 data/raw/said/identite/
 research/*_backup.py
 data/processed/*.db
+
+# Données réelles d'entreprises : jamais sur git (règle de l'équipe Data)
+data/exports/*.xlsx
+data/exports/prospects_15/
+data/exports/api_*.csv
+demo/
+veille/classeur_v5.py
+veille/nouveaux_prospects_v6.py
