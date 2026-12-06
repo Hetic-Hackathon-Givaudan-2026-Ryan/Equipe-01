@@ -38,3 +38,8 @@ data/exports/api_*.csv
 demo/
 veille/classeur_v5.py
 veille/nouveaux_prospects_v6.py
+data/exports/*.sql
+data/exports/*.csv
+data/exports/*.md
+data/raw/said/*.csv
+veille/entreprises.json
