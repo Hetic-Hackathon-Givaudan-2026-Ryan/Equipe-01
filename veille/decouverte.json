@@ -1,0 +1,279 @@
+{
+  "_aide": "Réglages de la découverte de prospects. Modifiable sans toucher au code.",
+  "segments_actifs": {
+    "_aide": "Segments Givaudan prospectés. L'équipe Product cible d'abord les arômes (Taste & Wellbeing). Ajouter \"Fragrance & Beauty\" pour prospecter aussi les parfums et cosmétiques.",
+    "liste": [
+      "Taste & Wellbeing"
+    ]
+  },
+  "secteurs": {
+    "_aide": "Codes NAF (activité officielle) des entreprises qui utilisent des arômes ou des parfums. poids : 1 = cœur de cible, 0.6 = cible voisine. categorie : catégorie Givaudan, mêmes libellés que le service de prospection du front (Beverages, Dairy, Sweet Goods, Savoury, Fine Fragrances, Active Beauty, Consumer Products).",
+    "10.51C": {
+      "libelle": "Fabrication de fromage",
+      "segment": "Taste & Wellbeing",
+      "poids": 0.8,
+      "categorie": "Dairy"
+    },
+    "10.51D": {
+      "libelle": "Fabrication d'autres produits laitiers",
+      "segment": "Taste & Wellbeing",
+      "poids": 1.0,
+      "categorie": "Dairy"
+    },
+    "10.52Z": {
+      "libelle": "Fabrication de glaces et sorbets",
+      "segment": "Taste & Wellbeing",
+      "poids": 1.0,
+      "categorie": "Dairy"
+    },
+    "10.72Z": {
+      "libelle": "Fabrication de biscuits et pâtisseries de conservation",
+      "segment": "Taste & Wellbeing",
+      "poids": 0.9,
+      "categorie": "Sweet Goods"
+    },
+    "10.82Z": {
+      "libelle": "Fabrication de cacao, chocolat et confiseries",
+      "segment": "Taste & Wellbeing",
+      "poids": 1.0,
+      "categorie": "Sweet Goods"
+    },
+    "10.83Z": {
+      "libelle": "Transformation du thé et du café",
+      "segment": "Taste & Wellbeing",
+      "poids": 0.9,
+      "categorie": "Beverages"
+    },
+    "10.84Z": {
+      "libelle": "Fabrication de condiments et assaisonnements",
+      "segment": "Taste & Wellbeing",
+      "poids": 1.0,
+      "categorie": "Savoury"
+    },
+    "10.85Z": {
+      "libelle": "Fabrication de plats préparés",
+      "segment": "Taste & Wellbeing",
+      "poids": 0.9,
+      "categorie": "Savoury"
+    },
+    "10.86Z": {
+      "libelle": "Fabrication d'aliments diététiques",
+      "segment": "Taste & Wellbeing",
+      "poids": 0.9,
+      "categorie": "Savoury"
+    },
+    "10.89Z": {
+      "libelle": "Fabrication d'autres produits alimentaires",
+      "segment": "Taste & Wellbeing",
+      "poids": 0.8,
+      "categorie": "Savoury"
+    },
+    "10.32Z": {
+      "libelle": "Préparation de jus de fruits et légumes",
+      "segment": "Taste & Wellbeing",
+      "poids": 1.0,
+      "categorie": "Beverages"
+    },
+    "11.07B": {
+      "libelle": "Production de boissons rafraîchissantes",
+      "segment": "Taste & Wellbeing",
+      "poids": 1.0,
+      "categorie": "Beverages"
+    },
+    "11.07A": {
+      "libelle": "Industrie des eaux de table",
+      "segment": "Taste & Wellbeing",
+      "poids": 0.7,
+      "categorie": "Beverages"
+    },
+    "11.01Z": {
+      "libelle": "Production de boissons alcooliques distillées",
+      "segment": "Taste & Wellbeing",
+      "poids": 0.8,
+      "categorie": "Beverages"
+    },
+    "20.42Z": {
+      "libelle": "Fabrication de parfums et de produits pour la toilette",
+      "segment": "Fragrance & Beauty",
+      "poids": 1.0,
+      "categorie": "Active Beauty"
+    },
+    "20.41Z": {
+      "libelle": "Fabrication de savons, détergents et produits d'entretien",
+      "segment": "Fragrance & Beauty",
+      "poids": 1.0,
+      "categorie": "Consumer Products"
+    },
+    "46.45Z": {
+      "libelle": "Commerce de gros de parfumerie et de produits de beauté",
+      "segment": "Fragrance & Beauty",
+      "poids": 0.6,
+      "categorie": "Fine Fragrances"
+    }
+  },
+  "tranches_effectif": {
+    "_aide": "Tailles retenues (codes INSEE). 01 = 1-2 salariés, 02 = 3-5, 03 = 6-9 (TPE), 11 = 10-19, 12 = 20-49, 21 = 50-99 … 53 = 10 000 et plus. Les TPE sont cherchées dans une requête à part pour ne pas prendre la place des plus grandes. Les entreprises trouvées uniquement par les annonces légales doivent aussi avoir l'une de ces tailles.",
+    "codes": [
+      "01",
+      "02",
+      "03",
+      "21",
+      "22",
+      "31",
+      "32",
+      "41",
+      "42",
+      "51",
+      "52",
+      "53"
+    ]
+  },
+  "region": "",
+  "pages_par_secteur": 1,
+  "presse": {
+    "_aide": "Requêtes thématiques sur la presse (GDELT). L'IA repère les entreprises citées dans les titres.",
+    "requetes": [
+      {
+        "q": "\"nouvelle gamme\" cosmétique",
+        "segment": "Fragrance & Beauty"
+      },
+      {
+        "q": "lancement parfum marque",
+        "segment": "Fragrance & Beauty"
+      },
+      {
+        "q": "\"soins naturels\" marque lance",
+        "segment": "Fragrance & Beauty"
+      },
+      {
+        "q": "lancement boisson nouvelle",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "q": "\"réduction du sucre\" recette",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "q": "agroalimentaire lance nouveau produit",
+        "segment": "Taste & Wellbeing"
+      }
+    ],
+    "langue": "french",
+    "jours": 30
+  },
+  "annonces_legales": {
+    "_aide": "Mots recherchés dans les annonces BODACC récentes (créations, rachats).",
+    "mots": [
+      {
+        "mot": "boissons",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "mot": "chocolaterie",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "mot": "confiserie",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "mot": "produits laitiers",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "mot": "biscuiterie",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "mot": "cosmétiques",
+        "segment": "Fragrance & Beauty"
+      },
+      {
+        "mot": "parfums",
+        "segment": "Fragrance & Beauty"
+      }
+    ],
+    "jours": 30
+  },
+  "emploi": {
+    "_aide": "Métiers recherchés sur France Travail : une entreprise qui recrute ces profils développe des produits.",
+    "metiers": [
+      {
+        "metier": "aromaticien",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "metier": "ingénieur R&D agroalimentaire",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "metier": "technologue alimentaire",
+        "segment": "Taste & Wellbeing"
+      },
+      {
+        "metier": "formulateur cosmétique",
+        "segment": "Fragrance & Beauty"
+      },
+      {
+        "metier": "chef de produit cosmétique",
+        "segment": "Fragrance & Beauty"
+      }
+    ]
+  },
+  "exclusions": {
+    "_aide": "Concurrents de Givaudan (noms) et clients déjà connus (clients_connus, à remplir par l'équipe Product) : jamais proposés.",
+    "noms": [
+      "givaudan",
+      "firmenich",
+      "international flavors",
+      "symrise",
+      "mane",
+      "robertet",
+      "takasago",
+      "expressions parfumees",
+      "payan bertrand",
+      "charabot",
+      "sensient",
+      "kerry"
+    ],
+    "clients_connus": []
+  },
+  "concurrents_a_signaler": {
+    "_aide": "Concurrents de Givaudan à repérer dans les signaux d'un prospect. Ils ne font pas écarter le prospect : sa fiche porte la note « Activité avec concurrent X détectée » (demande de l'équipe Product). Clé = nom affiché, valeurs = façons de l'écrire.",
+    "noms": {
+      "Firmenich": [
+        "firmenich",
+        "dsm-firmenich"
+      ],
+      "IFF": [
+        "iff",
+        "international flavors"
+      ],
+      "Symrise": [
+        "symrise"
+      ],
+      "Mane": [
+        "mane"
+      ],
+      "Robertet": [
+        "robertet"
+      ],
+      "Takasago": [
+        "takasago"
+      ],
+      "Sensient": [
+        "sensient"
+      ],
+      "Kerry": [
+        "kerry"
+      ],
+      "McCormick": [
+        "mccormick"
+      ],
+      "Döhler": [
+        "dohler",
+        "döhler"
+      ]
+    }
+  }
+}
