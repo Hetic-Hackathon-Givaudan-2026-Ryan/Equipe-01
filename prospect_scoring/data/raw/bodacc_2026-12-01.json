@@ -1,0 +1,50 @@
+{
+ "301522900": [
+  3,
+  "2026-03-24",
+  "Jugement de conversion en liquidation judiciaire",
+  "exclure"
+ ],
+ "482857299": [
+  1,
+  "2026-10-02",
+  "Jugement d'ouverture d'une procédure de redressement judiciaire",
+  "alerte"
+ ],
+ "414957464": [
+  2,
+  "2022-10-28",
+  "Jugement modifiant le plan de sauvegarde",
+  "plan"
+ ],
+ "344702071": [
+  6,
+  "2026-07-10",
+  "Dépôt de l'état des créances",
+  "alerte"
+ ],
+ "390241875": [
+  3,
+  "2026-10-09",
+  "Dépôt de l'état des créances",
+  "plan"
+ ],
+ "437485758": [
+  4,
+  "2025-07-03",
+  "Jugement arrêtant un plan de cession",
+  "exclure"
+ ],
+ "432760197": [
+  4,
+  "2025-09-30",
+  "Jugement de plan de redressement",
+  "plan"
+ ],
+ "534948617": [
+  4,
+  "2025-12-11",
+  "Jugement de conversion en liquidation judiciaire",
+  "exclure"
+ ]
+}
