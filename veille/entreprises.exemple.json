@@ -1,0 +1,4 @@
+{
+  "_aide": "Modèle vide. Copier ce fichier en veille/entreprises.json (non versionné), puis ajouter les entreprises à suivre avec « python -m veille ajouter <nom> ». Format d'une entrée : {\"id\": \"mon-entreprise\", \"nom\": \"Mon entreprise\", \"alias\": [\"Mon entreprise\"], \"sirens\": [\"123456789\"], \"segment\": \"Taste & Wellbeing\", \"actif\": true}",
+  "entreprises": []
+}
