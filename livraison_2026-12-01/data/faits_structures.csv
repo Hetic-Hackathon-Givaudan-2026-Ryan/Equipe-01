@@ -1,0 +1,16 @@
+siren,nom,taille,ca_meur,annee_ca,resultat_net_meur,naf,niveau_naf,nouvelles_gammes_12m,nouveau_pays,stade_projet,date_dernier_signal,fournisseur_aromes,croissance_pct,levee_de_fonds,urgence,conquete,besoin_aromatique,reglementation,rd,positionnement_prix,sante_financiere
+437507650,Lesieur Générale Condimentaire,GE,94.886511,2024,1.917502,10.84Z,coeur,1,non,lancement_fait,2026-10-15,inconnu,6.0,non,recent,nouveau_canal,explicite,inconnu,interne,milieu,beneficiaire
+311641229,Amora Maille Société Industrielle,GE,44.810657,2025,13.462382,10.84Z,coeur,1,non,lancement_fait,2026-10-02,inconnu,,non,recent,nouveau_canal,probable,inconnu,partielle,milieu,marge_5
+433085149,Mondelez France Biscuits Production,GE,247.725689,2025,13.882817,10.72Z,coeur,0,non,precoce,2026-11-24,inconnu,,non,sans_date,aucune,probable,inconnu,inconnu,milieu,marge_5
+452807100,STB (Stalaven),GE,185.223623,2024,-6.350288,10.89Z,voisin,0,non,aucun,2026-03-10,inconnu,,non,aucun,aucune,probable,inconnu,interne,milieu,pertes
+542088067,Bel (Fromageries Bel),GE,3830.0,2025,107.8,10.51C,coeur,1,non,lancement_fait,2026-07-30,inconnu,6.4,non,recent,nouveau_canal,explicite,inconnu,interne,milieu,beneficiaire
+379848005,Fromagerie Jacques Delin,PME,37.986658,2024,0.03372,10.51C,coeur,0,non,aucun,2026-10-19,inconnu,6.1,non,aucun,aucune,probable,frein,inconnu,premium,beneficiaire
+393025697,Arcadie,PME,19.79482,2025,1.029464,10.84Z,coeur,0,non,date,2026-07-10,inconnu,7.3,oui,sous_12_mois,aucune,probable,frein,inconnu,premium,levee
+450388228,Alain Milliat,PME,18.423785,2024,0.843482,10.32Z,coeur,0,oui,precoce,2026-07-07,inconnu,,non,sans_date,nouveau_pays,faible,inconnu,inconnu,premium,beneficiaire
+849618335,L'Atelier du Ferment,PME,,,-0.242197,11.07B,coeur,1,non,date,2026-06-15,inconnu,200.0,non,sous_12_mois,nouveau_canal,faible,frein,inconnu,premium,pertes
+830942629,Biomère,PME,,,0.327711,11.07B,coeur,0,non,precoce,2026-06-15,inconnu,66.7,non,sans_date,aucune,probable,inconnu,inconnu,inconnu,beneficiaire
+980957385,Minimiil,TPE,,,,10.89Z,voisin,0,oui,precoce,2026-06-03,inconnu,,oui,sans_date,nouveau_pays,explicite,levier,partielle,premium,levee
+977906569,Re.Snack,TPE,,,,10.89Z,voisin,1,oui,date,2026-09-03,inconnu,650.0,non,recent,nouveau_pays,explicite,levier,partielle,premium,inconnu
+852295401,Les Brasseurs Parallèles,TPE,,,,11.07B,coeur,1,non,precoce,2026-09-21,inconnu,,oui,recent,aucune,probable,inconnu,partielle,premium,levee
+921294567,Superbeer,TPE,,,,11.05Z,coeur,1,non,lancement_fait,2026-07-15,inconnu,100.0,non,recent,nouveau_canal,probable,inconnu,partielle,inconnu,inconnu
+940133127,Enako,TPE,,,,11.07B,coeur,0,oui,precoce,2026-06-08,inconnu,,non,sans_date,nouveau_pays,probable,levier,partielle,premium,inconnu

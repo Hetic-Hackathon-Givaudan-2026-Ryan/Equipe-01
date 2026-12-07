@@ -1,0 +1,2 @@
+Aucune dépendance externe pour src/scoring.py (bibliothèque standard Python).
+pytest

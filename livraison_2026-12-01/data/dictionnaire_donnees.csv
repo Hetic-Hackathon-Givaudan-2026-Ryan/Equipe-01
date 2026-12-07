@@ -1,0 +1,88 @@
+fichier,colonne,type,valeur,points,sens
+tous,(toute colonne),règle,,,"Case vide = information non publiée ou non trouvée. Aucun autre mot (n.d., Non publié, —) n'est utilisé dans une colonne de données."
+tous,(toute date),règle,,,Format AAAA-MM-JJ uniquement. Une date inconnue reste vide ; l'explication va dans la colonne Remarque.
+faits_structures,siren,texte,,,9 chiffres (identifiant INSEE). Lu comme du texte pour garder les zéros du début.
+faits_structures,nom,texte,,,Nom de la société au registre (pas le nom de la marque).
+faits_structures,taille,choix,GE,,Grande entreprise (catégorie INSEE)
+faits_structures,taille,choix,PME,,Petite et moyenne entreprise
+faits_structures,taille,choix,TPE,,Très petite entreprise
+faits_structures,ca_meur,nombre,,,"Chiffre d'affaires en M€, 0 ou plus. Vide si non publié (3 points)."
+faits_structures,annee_ca,nombre,,,Année du CA. Vide si le CA est vide.
+faits_structures,resultat_net_meur,nombre,,,Résultat net en M€. Négatif = perte (permis).
+faits_structures,naf,texte,,,Code d'activité INSEE (ex. 10.84Z).
+faits_structures,niveau_naf,choix,coeur,8,"Secteur cœur de cible (boissons, laitier, confiserie, biscuits, condiments)"
+faits_structures,niveau_naf,choix,voisin,5,Secteur voisin
+faits_structures,niveau_naf,choix,autre,2,Autre secteur
+faits_structures,nouvelles_gammes_12m,nombre,,,Nombre de nouvelles gammes sur 12 mois (0 à 20).
+faits_structures,nouveau_pays,choix,oui,,Le projet couvre un nouveau pays
+faits_structures,nouveau_pays,choix,non,,Pas de nouveau pays
+faits_structures,stade_projet,choix,precoce,12,"Signal précoce (intention, investissement, expansion non datée)"
+faits_structures,stade_projet,choix,date,8,Projet daté
+faits_structures,stade_projet,choix,imminent,4,Lancement imminent
+faits_structures,stade_projet,choix,lancement_fait,4,Lancement déjà fait
+faits_structures,stade_projet,choix,aucun,0,Aucun projet identifié
+faits_structures,date_dernier_signal,date,,,"Date de publication du dernier signal. Ne comptent pas : dépôt des comptes, changement de dirigeant, d'adresse ou de statuts."
+faits_structures,fournisseur_aromes,choix,aucun,5,Aucun fournisseur d'arômes
+faits_structures,fournisseur_aromes,choix,inconnu,2,Inconnu (valeur neutre)
+faits_structures,fournisseur_aromes,choix,connu,0,Fournisseur connu
+faits_structures,croissance_pct,nombre,,,"Croissance annuelle en %, -100 ou plus. Vide si inconnue (4 points)."
+faits_structures,levee_de_fonds,choix,oui,,Levée de fonds sur les 12 derniers mois (8 points en croissance)
+faits_structures,levee_de_fonds,choix,non,,Pas de levée de fonds
+faits_structures,urgence,choix,sous_3_mois,6,Lancement annoncé dans les 3 mois
+faits_structures,urgence,choix,recent,4,Lancement récent (6 mois ou moins)
+faits_structures,urgence,choix,sous_12_mois,4,Lancement annoncé dans les 12 mois
+faits_structures,urgence,choix,sans_date,2,Projet sans date
+faits_structures,urgence,choix,aucun,1,Rien d'annoncé
+faits_structures,conquete,choix,nouveau_pays,6,Nouveau pays
+faits_structures,conquete,choix,nouveau_canal,4,Nouveau canal ou nouveau segment
+faits_structures,conquete,choix,aucune,2,Aucune conquête
+faits_structures,besoin_aromatique,choix,explicite,7,Besoin aromatique écrit dans la source
+faits_structures,besoin_aromatique,choix,probable,5,Besoin probable vu la gamme
+faits_structures,besoin_aromatique,choix,faible,2,Besoin faible (ex. produits sans arômes)
+faits_structures,reglementation,choix,levier,4,"Contrainte qui crée un besoin (sucre, Nutri-Score, allégations)"
+faits_structures,reglementation,choix,neutre,2,Neutre
+faits_structures,reglementation,choix,inconnu,2,Inconnu (valeur neutre)
+faits_structures,reglementation,choix,frein,1,"Frein (cahier des charges strict, incident sanitaire)"
+faits_structures,rd,choix,interne,4,R&D interne
+faits_structures,rd,choix,partielle,3,R&D partielle ou externe
+faits_structures,rd,choix,inconnu,2,Inconnu (valeur neutre)
+faits_structures,rd,choix,aucune,1,Pas de R&D
+faits_structures,positionnement_prix,choix,premium,5,Premium
+faits_structures,positionnement_prix,choix,milieu,3,Milieu de gamme
+faits_structures,positionnement_prix,choix,inconnu,3,Inconnu (valeur neutre)
+faits_structures,positionnement_prix,choix,entree,1,Entrée de gamme
+faits_structures,sante_financiere,choix,levee,5,Levée de fonds récente
+faits_structures,sante_financiere,choix,marge_5,5,Marge nette de 5 % ou plus
+faits_structures,sante_financiere,choix,beneficiaire,3,Bénéficiaire ou à l'équilibre
+faits_structures,sante_financiere,choix,inconnu,2,Inconnu (valeur neutre)
+faits_structures,sante_financiere,choix,pertes,1,Pertes
+faits_structures,sante_financiere,choix,procedure,0,Procédure collective
+faits,Statut,choix,Vérifié,,Écrit dans la source
+faits,Statut,choix,Déduit,,Conclu à partir de la source
+faits,Statut,choix,À confirmer,,"Source ancienne, non datée ou écrite par un tiers (raison dans la colonne Remarque)"
+faits,Statut,choix,Non trouvé,,Aucune source : la valeur reste vide
+actualites,Type,choix,Lancement produit,,Nouveau produit ou nouvelle gamme
+actualites,Type,choix,Investissement,,"Usine, site, équipement, nouvel établissement"
+actualites,Type,choix,Levée de fonds,,Argent apporté par des investisseurs
+actualites,Type,choix,Rachat / cession,,"Vente, achat ou changement d'actionnaire"
+actualites,Type,choix,Développement commercial,,"Nouveaux magasins, enseignes, marchés ou contrats"
+actualites,Type,choix,Résultats financiers,,Chiffre d'affaires ou résultats publiés
+actualites,Type,choix,Annonce légale,,Annonce au BODACC ou au greffe
+actualites,Type,choix,Distinction / label,,"Médaille, prix, label"
+actualites,Type,choix,Rappel / réglementation,,Rappel produit ou règle qui touche l'entreprise
+actualites,Type,choix,Autre,,"Reportage, événement, communication"
+prospects,Type de projet,choix,Sur-mesure (R&D),,Potentiel de 20 points ou plus : R&D dédiée
+prospects,Type de projet,choix,Intermédiaire,,Potentiel de 12 à 19 points
+prospects,Type de projet,choix,Catalogue,,Potentiel de moins de 12 points
+prospects,Alerte budget,choix,Oui,,Budget de moins de 4 points : valider le budget arôme avant l'appel
+prospects,Alerte budget,choix,Non,,Pas d'alerte
+prospects,Priorité,choix,Appeler cette semaine,,Score de 75 ou plus et signal de moins de 90 jours
+prospects,Priorité,choix,À préparer,,Score de 60 ou plus
+prospects,Priorité,choix,À surveiller,,Score de 40 ou plus
+prospects,Priorité,choix,Non prioritaire,,Score de moins de 40
+neon,size,choix,GE,,Même valeur que la colonne Taille
+neon,size,choix,PME,,Même valeur que la colonne Taille
+neon,size,choix,TPE,,Même valeur que la colonne Taille (contrainte Neon à élargir)
+neon,reach,choix,Régionale,,Présence dans une région
+neon,reach,choix,Nationale,,Présence en France (contrainte Neon à élargir)
+neon,reach,choix,Internationale,,Présence à l'étranger
