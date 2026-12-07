@@ -1,0 +1,16 @@
+SIREN,Entreprise,Taille,CA (M€),Année du CA,Résultat net (M€),Marge nette,CA plus ancien (M€),Année du CA ancien,Croissance annuelle moyenne,Date du dernier signal,Date de calcul,Âge du signal (jours),Points Taille (CA),Points Fraîcheur
+437507650,Lesieur Générale Condimentaire,GE,94.886511,2024,1.917502,0.020208372926685,n.d.,n.d.,n.d.,2026-10-15,2026-12-01,47,9,4
+311641229,Amora Maille Société Industrielle,GE,44.810657,2025,13.462382,0.300428132531063,n.d.,n.d.,n.d.,2026-10-02,2026-12-01,60,9,4
+433085149,Mondelez France Biscuits Production,GE,247.725689,2025,13.882817,0.0560410874465264,n.d.,n.d.,n.d.,2026-11-24,2026-12-01,7,12,8
+452807100,STB (Stalaven),GE,185.223623,2024,-6.350288,-0.0342844389778511,n.d.,n.d.,n.d.,2026-03-10,2026-12-01,266,12,0
+542088067,Bel (Fromageries Bel),GE,3830,2025,107.8,0.0281462140992167,n.d.,n.d.,n.d.,2026-07-30,2026-12-01,124,12,2
+379848005,Fromagerie Jacques Delin,PME,37.986658,2024,0.03372,0.000887680090204303,30,2020,0.0607852150310106,2026-10-19,2026-12-01,43,9,6
+393025697,Arcadie,PME,19.79482,2025,1.029464,0.0520067371160738,18.451115,2024,0.0728251382098046,2026-07-10,2026-12-01,144,6,2
+450388228,Alain Milliat,PME,18.423785,2024,0.843482,0.045782232044067,n.d.,n.d.,n.d.,2026-07-07,2026-12-01,147,6,2
+849618335,L'Atelier du Ferment,PME,Non publié,2025,-0.242197,n.d.,n.d.,n.d.,n.d.,2026-06-15,2026-12-01,169,3,2
+830942629,Biomère,PME,Non publié,2025,0.327711,n.d.,n.d.,n.d.,n.d.,2026-06-15,2026-12-01,169,3,2
+980957385,Minimiil,TPE,Non publié,n.d.,n.d.,n.d.,n.d.,n.d.,n.d.,2026-06-03,2026-12-01,181,3,0
+977906569,Re.Snack,TPE,Non publié,n.d.,n.d.,n.d.,n.d.,n.d.,n.d.,2026-09-03,2026-12-01,89,3,4
+852295401,Les Brasseurs Parallèles,TPE,Non publié,n.d.,n.d.,n.d.,n.d.,n.d.,n.d.,2026-09-21,2026-12-01,71,3,4
+921294567,Superbeer,TPE,Non publié,n.d.,n.d.,n.d.,n.d.,n.d.,n.d.,2026-07-15,2026-12-01,139,3,2
+940133127,Enako,TPE,Non publié,n.d.,n.d.,n.d.,n.d.,n.d.,n.d.,2026-06-08,2026-12-01,176,3,2

@@ -1,0 +1,15 @@
+Critère,Points du critère,Sous-critère,Min,Max,Règle
+Potentiel commercial,30,Taille (CA),3,12,CA < 5 M€ : 3 ; 5 à 20 M€ : 6 ; 20 à 100 M€ : 9 ; ≥ 100 M€ : 12. CA non publié : 3.
+Potentiel commercial,30,"Volume du projet (gamme, pays)",3,10,Base 3 ; +3 par nouvelle gamme sur 12 mois ; +3 si le projet couvre un nouveau pays. Plafond 10.
+Potentiel commercial,30,Adéquation au portefeuille Givaudan,0,8,"NAF cœur de cible (boissons, laitier, confiserie, biscuits, condiments) : 8 ; secteur voisin : 5 ; autre : 2."
+"Timing, avant le brief",25,Stade du projet,0,12,"Signal précoce (intention, investissement, expansion non datée) : 12 ; projet daté : 8 ; lancement imminent ou déjà fait : 4 ; aucun : 0."
+"Timing, avant le brief",25,Fraîcheur du signal,0,8,Âge du dernier signal (hors simples modifications au BODACC) : < 15 j : 8 ; < 45 j : 6 ; < 90 j : 4 ; < 180 j : 2 ; sinon 0.
+"Timing, avant le brief",25,Fournisseur pas encore choisi,0,5,"Aucun fournisseur : 5 ; fournisseur connu : 0 ; inconnu : 2 (valeur neutre, à vérifier par le commercial)."
+Dynamique et urgence,20,Croissance de la marque,0,8,Levée de fonds ou croissance ≥ 10 %/an : 8 ; 5 à 10 % : 6 ; 0 à 5 % : 3 ; baisse : 0 ; inconnu : 4.
+Dynamique et urgence,20,Urgence du lancement,1,6,Lancement annoncé ≤ 3 mois : 6 ; lancement récent (≤ 6 mois) ou annoncé ≤ 12 mois : 4 ; projet sans date : 2 ; rien : 1.
+Dynamique et urgence,20,"Conquête (nouveau marché, export)",2,6,Nouveau pays : 6 ; nouveau canal ou nouveau segment : 4 ; rien : 2.
+Faisabilité,15,Besoin couvert par le savoir-faire Givaudan,2,7,Besoin aromatique explicite : 7 ; besoin probable vu la gamme : 5 ; faible : 2.
+Faisabilité,15,Réglementation (levier ou frein),0,4,"Contrainte qui crée un besoin (sucre, Nutri-Score, allégations) : 4 ; neutre ou inconnu : 2 ; frein (cahier des charges strict, incident sanitaire) : 1."
+Faisabilité,15,Capacité à tester (R&D interne),1,4,R&D interne : 4 ; R&D partielle ou externe : 3 ; inconnu : 2 ; aucune : 1. À confirmer par le commercial.
+Budget et prix,10,Positionnement prix,1,5,Premium : 5 ; milieu de gamme : 3 ; entrée de gamme : 1 ; inconnu : 3.
+Budget et prix,10,Santé financière,0,5,Levée récente ou marge ≥ 5 % : 5 ; bénéficiaire ou à l'équilibre : 3 ; pertes : 1 ; procédure collective : 0 ; inconnu : 2.

@@ -1,0 +1,19 @@
+colonne,valeurs possibles / sens
+ca_meur,Chiffre d'affaires en M€ (vide si non publié)
+annee_ca,Année du CA
+resultat_net_meur,Résultat net en M€ (vide si non publié)
+niveau_naf,coeur | voisin | autre
+nouvelles_gammes_12m,Nombre de nouvelles gammes annoncées sur 12 mois
+nouveau_pays,oui | non : le projet couvre un nouveau pays
+stade_projet,precoce | date | imminent | lancement_fait | aucun
+date_dernier_signal,"AAAA-MM-JJ, hors simples modifications BODACC"
+fournisseur_aromes,aucun | connu | inconnu
+croissance_pct,Croissance annuelle en % (vide si inconnue)
+levee_de_fonds,oui | non (levée sur les 12 derniers mois)
+urgence,sous_3_mois | recent | sous_12_mois | sans_date | aucun
+conquete,nouveau_pays | nouveau_canal | aucune
+besoin_aromatique,explicite | probable | faible
+reglementation,levier | neutre | frein | inconnu
+rd,interne | partielle | aucune | inconnu
+positionnement_prix,premium | milieu | entree | inconnu
+sante_financiere,levee | marge_5 | beneficiaire | pertes | procedure | inconnu
